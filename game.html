@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guess & Earn · closer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23f2603f'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='rgba(255,255,255,.35)' stroke-width='5'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-dasharray='66 95' transform='rotate(-90 24 24)'/%3E%3Ccircle cx='24' cy='24' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--page:#e9edf2;--bg:#f6f7f9;--card:#fff;--text:#17191f;--muted:#6b7080;--coral:#f2603f;--coral-soft:#fde9e3;--green:#2fa37a;--green-soft:#e6f5ee;--line:#e6e9ee;--gold:#9a6b00;--gold-soft:#fdf3dc;--blue:#2364ad;--blue-soft:#e3f1fb}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--page);color:var(--text);font-family:Figtree,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .phone{position:relative;width:390px;height:800px;max-height:calc(100vh - 48px);background:var(--bg);border-radius:44px;box-shadow:0 0 0 10px #17191f,0 24px 60px rgba(20,30,50,.25);overflow:hidden;display:flex;flex-direction:column}
+  @media (max-width:500px){ body{padding:0;display:block} .phone{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none} }
+  .screens{position:relative;flex:1;overflow:hidden}
+  .screen{position:absolute;inset:0;overflow-y:auto;padding:28px 20px 24px;opacity:0;pointer-events:none;transition:opacity .2s ease;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .screen.on{opacity:1;pointer-events:auto}
+  /* inside the closer app (iframe): no phone frame and no own nav, the app has them */
+  body.embed{padding:0;display:block;background:var(--bg)}
+  body.embed .phone{width:100%;height:100vh;max-height:none;border-radius:0;box-shadow:none}
+  body.embed .nav{display:none}
+  .nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 4px calc(10px + env(safe-area-inset-bottom))}
+  .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#9aa0ad;padding:4px 0;white-space:nowrap}
+  .nav svg{width:24px;height:24px}
+  .nav button.on{color:var(--coral)}
+
+  .card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 1px 2px rgba(20,30,50,.04),0 4px 14px rgba(20,30,50,.06)}
+  .emo{flex:none;display:flex;align-items:center;justify-content:center;line-height:1}
+  h2{font-size:24px;font-weight:800;line-height:1.2}
+  .lead{color:var(--muted);font-size:15px;margin-top:4px;line-height:1.4}
+  .lead b{color:var(--text)}
+  .top{display:flex;align-items:flex-start;gap:12px}
+  .top > div{flex:1}
+  .qmark{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);font-weight:800;font-size:17px;color:var(--coral);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .cta{display:block;width:100%;background:var(--coral);color:#fff;font-weight:800;font-size:17px;border-radius:18px;padding:16px;margin-top:16px;box-shadow:0 6px 16px rgba(242,96,63,.3)}
+  .cta.ghost{background:var(--card);color:var(--text);box-shadow:none;border:2px solid var(--line)}
+  .cta.green{background:var(--green);box-shadow:0 6px 16px rgba(47,163,122,.3)}
+  .cta.gold{background:linear-gradient(90deg,#f5b73b,#f2603f)}
+  .cta:disabled{background:#f3b2a3;box-shadow:none;cursor:default}
+  .sketchnote{text-align:center;font-size:12px;color:#9aa0ad;margin-top:22px;line-height:1.8}
+  .sketchnote button{color:#9aa0ad;text-decoration:underline;font-size:12px}
+  .pop{animation:pop .3s ease-out}
+  @keyframes pop{from{transform:translateY(4px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fall{to{transform:translateY(880px) rotate(540deg)}}
+
+  /* ===== dashboard v3: white cards, coral only for Play, green only for money ===== */
+  .lbl{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#9aa0ad}
+  .hero{background:var(--card);border:1.5px solid #f6c6b8;border-radius:24px;padding:18px 18px 16px;margin-top:20px;box-shadow:0 1px 2px rgba(20,30,50,.04),0 6px 20px rgba(20,30,50,.06)}
+  .hero .row{display:flex;align-items:center;gap:14px;margin-top:10px}
+  .hero .row > div{flex:1;min-width:0}
+  .flag{width:54px;height:54px;border-radius:16px;background:var(--bg);font-size:26px}
+  .flag svg{width:36px;height:auto;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+  .hero h3{font-size:22px;font-weight:800;line-height:1.15}
+  .meta{font-size:13.5px;color:var(--muted);margin-top:2px;font-weight:500;line-height:1.35}
+  .playbtn{flex:none;background:var(--coral);color:#fff;font-weight:800;font-size:16px;border-radius:14px;padding:12px 20px;box-shadow:0 4px 12px rgba(242,96,63,.25)}
+  .playbtn.ghost{background:var(--bg);color:var(--text);box-shadow:none}
+  .playbtn.gold{background:#f5b73b;color:#3a2a00;box-shadow:none}
+  .teaser{font-size:13.5px;color:var(--text);font-weight:500;line-height:1.4;margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:12px}
+  .teaser b{font-weight:700}
+  .pfoot{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .rounds{display:flex;gap:4px}
+  .rounds i{width:9px;height:9px;border-radius:50%;background:#e3e6eb}
+  .rounds i.d{background:var(--coral)}
+  .rounds i.now{background:#fff;box-shadow:0 0 0 2px var(--coral) inset}
+  .rounds i.ad{background:none;box-shadow:0 0 0 1.5px #d6dae1 inset}
+  .rounds i.bonus{background:#f5b73b}
+  .pfoot .gold{margin-left:auto;color:#9a6b00;white-space:nowrap}
+  .golden{display:none}
+  .surp{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted);line-height:1.35}
+  .surp b{color:#9a6b00}
+  .hero .cta.ghost{margin-top:12px;padding:13px;font-size:15px;border-color:#f3d5c6}
+  .rnote{font-size:12px;font-weight:600;color:var(--muted);margin-top:8px;text-align:center}
+  .done{background:#fff;border-radius:14px;padding:14px;margin-top:14px;font-size:14.5px;text-align:center;line-height:1.45;color:var(--muted)}
+  .done b{display:block;font-size:16px;color:var(--text)}
+  .metro{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--text);border-radius:16px;padding:12px 14px;margin-top:14px}
+  .metro .emo{width:40px;height:40px;border-radius:12px;background:#fff;font-size:20px}
+  .metro b{display:block;font-size:14.5px}
+  .metro small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+  .metro .chev{margin-left:auto;font-size:22px;color:#c3c7cf}
+
+  /* wallet (dashboard): big sum + one bar to the NEXT gift + one sentence */
+  .wtop{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .wsum{font-size:34px;font-weight:800;line-height:1.1;margin-top:4px;letter-spacing:-.01em}
+  .wpill{flex:none;font-size:12.5px;font-weight:700;color:#1f7d5c;background:var(--green-soft);border-radius:99px;padding:5px 10px;margin-bottom:5px;white-space:nowrap}
+  .seg{margin-top:16px}
+  .wsub{font-size:13.5px;font-weight:600;color:var(--muted);margin-top:2px}
+  .seg .stop{font-size:13.5px;font-weight:700;margin-bottom:8px}
+  .seg .bar{height:10px;border-radius:9px;background:#eef0f4;overflow:hidden}
+  .seg .bar i{display:block;height:100%;border-radius:9px;background:var(--green);transition:width 1s cubic-bezier(.3,.8,.3,1)}
+  .wmsg{font-size:13.5px;font-weight:600;color:var(--muted);margin-top:9px;line-height:1.4}
+  .wmsg b{color:var(--text)}
+  .wmsg.ready{display:flex;align-items:center;gap:8px;background:var(--green-soft);color:#1f5f48;border-radius:14px;padding:10px 12px;margin-top:14px}
+  /* "Ways to earn more": Loyal, mission, Sunday question explained right on the dashboard */
+  .shead{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 0}
+  .shead h4{font-size:17px;font-weight:800}
+  .ways{padding:6px 16px}
+  .way{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0}
+  .way + .way{border-top:1px solid var(--line)}
+  .way .ic{flex:none;width:42px;height:42px;border-radius:13px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:21px}
+  .way .mid{flex:1;min-width:0}
+  .way .mid b{display:block;font-size:14.5px;font-weight:800}
+  .way .mid small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.35;margin-top:1px}
+  .way .mini{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .way .mini .mbar{flex:1;margin:0;height:5px}
+  .way .mini .mbar i{background:var(--green)}
+  .way .mini span{font-size:11.5px;font-weight:800;color:var(--text);white-space:nowrap}
+  .way .chev{flex:none;color:#c3c7cf;font-size:20px}
+  .way .tagon{display:inline-block;background:var(--coral);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  /* player level card (New / Regular / Loyal) + cash-out line in the wallet */
+  .lvl{display:block;width:100%;text-align:left;padding:14px 16px;margin-top:18px}
+  .lvl .l1{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800}
+  .lvl .l1 .r{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .lvl .wdots{margin-top:10px}
+  .lvl small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.4;margin-top:8px}
+  .lvl.loyal .wdots i.on{background:var(--coral)}
+  .lvl .lbar{height:6px;border-radius:6px;background:#eef0f4;overflow:hidden;margin-top:10px}
+  .lvl .lbar i{display:block;height:100%;border-radius:6px;background:var(--green);transition:width .6s}
+  .lvl .r.warn,.lvl small.warn{color:#b45309}
+  .pfoot .streak{margin-left:auto;color:var(--muted);white-space:nowrap}
+  .pace{font-size:13.5px;font-weight:600;color:var(--text);margin-top:12px;line-height:1.4}
+  .pace small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .daywin{display:flex;align-items:center;gap:6px;justify-content:center;background:var(--green-soft);color:#1f5f48;border-radius:14px;padding:11px 14px;margin-top:14px;font-size:14px;font-weight:600}
+  .unl{display:grid;gap:8px;margin-top:14px;font-size:14.5px;text-align:left;background:var(--bg);border-radius:16px;padding:12px 14px}
+  .cline{font-size:13px;font-weight:600;line-height:1.4;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);color:#1f7d5c}
+  .cline.lock{color:var(--muted)}
+  .cline b{color:var(--text)}
+  /* old wallet styles, still used on the round summary */
+  .whead{display:flex;align-items:center;gap:12px}
+  .whead .emo{width:44px;height:44px;border-radius:14px;background:var(--green-soft);font-size:22px}
+  .whead .t{flex:1}
+  .whead .t small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .whead .t b{font-size:26px;font-weight:800}
+  .whead .t b span{font-size:15px;color:var(--muted);font-weight:700}
+  .ptsbadge{flex:none;background:var(--gold-soft);color:var(--gold);font-weight:800;font-size:13.5px;border-radius:99px;padding:6px 11px;white-space:nowrap}
+  .wbar{position:relative;height:12px;border-radius:9px;background:#eef0f4;margin:26px 0 6px}
+  .wbar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--green);transition:width 1s cubic-bezier(.3,.8,.3,1)}
+  .wbar .gift{position:absolute;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #f5b73b;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .wbar .gift.got{background:#f5b73b;box-shadow:none}
+  .wbar .end{position:absolute;right:-2px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--green);display:flex;align-items:center;justify-content:center;font-size:14px}
+  .wlabels{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:12px}
+  .nextgift{display:flex;align-items:center;gap:10px;background:var(--gold-soft);border-radius:14px;padding:11px 12px;margin-top:14px;font-size:14px;font-weight:600;color:#5c4300;line-height:1.35}
+  .nextgift b{color:var(--text)}
+  .nextgift.ready{background:var(--green-soft);color:#1f5f48}
+  .cashbtn{flex:none;background:var(--green);color:#fff;font-weight:800;font-size:14px;border-radius:12px;padding:9px 14px;margin-left:auto}
+  .wfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .link{font-size:13px;font-weight:800;color:var(--coral);white-space:nowrap}
+
+  /* progress card */
+  .prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+  .prow + .prow{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  .prow .emo{width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:20px}
+  .prow .mid{flex:1;min-width:0}
+  .prow .mid b{display:block;font-size:14.5px;font-weight:800}
+  .prow .mid small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px}
+  .wdots{display:flex;gap:4px;margin-top:8px}
+  .wdots i{flex:1;height:6px;border-radius:9px;background:#eceef2}
+  .wdots i.on{background:#f5b73b}
+  .wdots i.need{box-shadow:0 0 0 1.5px #f5b73b inset}
+  .pnum{flex:none;font-weight:800;font-size:14px;color:var(--muted)}
+  .pnum.gold{color:var(--gold)}
+  .mbar{height:6px;border-radius:9px;background:#eef0f4;overflow:hidden;margin-top:6px}
+  .mbar i{display:block;height:100%;border-radius:9px;background:var(--blue)}
+  .loyaltag{display:inline-block;background:#f5b73b;color:#3a2a00;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+
+  /* $1 card */
+  .dollar{background:linear-gradient(150deg,#fffbf2,#fdf4de);border:1px solid #f3e4bf;padding:18px}
+  .dollar .row{display:flex;align-items:center;gap:12px}
+  .dollar .emo{width:48px;height:48px;border-radius:15px;background:#fff;font-size:25px;box-shadow:0 1px 3px rgba(20,30,50,.06)}
+  .dollar h3{font-size:18px;font-weight:800}
+  .dbtn{flex:none;background:#f5b73b;color:#3a2a00;font-weight:800;font-size:15px;border-radius:14px;padding:11px 20px;margin-left:auto}
+
+  /* question */
+  .rtop{display:flex;align-items:center;gap:12px}
+  .xbtn{width:36px;height:36px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.06);flex:none}
+  .prog{flex:1;display:flex;gap:5px}
+  .prog i{flex:1;height:6px;border-radius:9px;background:#e2e5ea}
+  .prog i.d{background:var(--coral)}
+  .prog i.c{background:#f7a892}
+  .ppill{font-weight:800;font-size:14px;background:var(--gold-soft);color:var(--gold);border-radius:99px;padding:6px 11px;white-space:nowrap}
+  .ppill.timer{background:#f5b73b;color:#3a2a00;min-width:58px;text-align:center}
+  .ppill.low{background:var(--coral);color:#fff}
+  .qcard{padding:20px}
+  .qcard.gold{box-shadow:0 0 0 3px #f5b73b,0 4px 14px rgba(20,30,50,.06)}
+  .qcard.dark{background:linear-gradient(150deg,#fffbf2,#fdf4de);box-shadow:0 0 0 2px #f5b73b,0 4px 14px rgba(20,30,50,.06)}
+  .qtrow{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .qtrow b{flex:none;min-width:30px;text-align:right;font-size:13px;font-weight:800;color:var(--muted)}
+  .qtrow.low b{color:var(--coral)}
+  .qtime{flex:1;height:6px;border-radius:9px;background:#eef0f4;overflow:hidden}
+  .qtime i{display:block;height:100%;background:#f5b73b;border-radius:9px;transition:width .1s linear}
+  .qtrow.low .qtime i{background:var(--coral)}
+  /* small clock next to the timer; when time runs out a short "Time's up!" shows on the card */
+  .qtrow .clk{flex:none;font-size:15px;line-height:1}
+  .qcard{position:relative}
+  .timeup{position:absolute;inset:0;z-index:3;border-radius:inherit;background:rgba(255,255,255,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;animation:tuIn .25s ease-out}
+  .timeup .ce{font-size:44px;line-height:1;animation:tuRing .5s ease-in-out 2}
+  .timeup b{font-size:22px;font-weight:800}
+  .timeup small{font-size:14px;color:var(--muted);font-weight:600}
+  @keyframes tuIn{from{opacity:0}to{opacity:1}}
+  @keyframes tuRing{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:99px;padding:5px 10px}
+  .tag.gold{background:#f5b73b;color:#3a2a00}
+  .tag.yours{background:var(--green-soft);color:#1f7d5c}
+  .tag.comm{background:var(--blue-soft);color:var(--blue)}
+  .tag.second{background:var(--coral-soft);color:#c2432a}
+  .country{display:flex;align-items:center;gap:10px}
+  .country .emo{width:38px;height:38px;border-radius:12px;background:var(--bg);font-size:20px}
+  .country b{font-size:15px;display:block}
+  .country small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:1px}
+  .qtext{font-size:21px;font-weight:800;line-height:1.3;margin-top:14px}
+  .big{font-size:48px;font-weight:800;text-align:center;margin-top:16px}
+  input[type=range]{width:100%;margin-top:4px;accent-color:var(--coral);height:30px}
+  .rangev{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .hintbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;font-size:14px;font-weight:700;color:#7a5600;background:var(--gold-soft);border-radius:14px;padding:11px}
+  .hintbtn small{font-weight:600;opacity:.8}
+  .hintbtn:disabled{background:var(--bg);color:#a3a8b3;cursor:default}
+  .hinttxt{text-align:center;margin-top:12px;font-size:15px;font-weight:800;color:#7a5600;background:var(--gold-soft);border-radius:14px;padding:11px}
+  .hinttxt small{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+  .dir{text-align:center;margin-top:12px;font-size:15px;font-weight:700;color:var(--text);background:var(--bg);border-radius:14px;padding:11px}
+  /* second chance: calm, same style as the answer screen */
+  .second{margin-top:16px}
+  .second .res b{font-size:34px}
+  .track.sc{margin:40px 0 8px}
+  .track .hintzone{position:absolute;top:0;bottom:0;border-radius:9px;background:repeating-linear-gradient(45deg,#e3e6eb 0 6px,#eef0f4 6px 12px)}
+  .sctip{font-size:15px;font-weight:700;margin-top:16px;padding:12px 14px;background:var(--bg);border-radius:14px}
+  .second .cta{margin-top:14px}
+  .scnote{text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:8px}
+  .scico{width:64px;height:64px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:30px;margin:4px auto 0}
+  .skip2{display:block;width:100%;margin-top:14px;padding:6px;font-size:14.5px;font-weight:700;color:var(--muted)}
+  .second .skip{display:block;width:100%;margin-top:12px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:underline}
+  .res{font-size:15px;color:var(--muted);font-weight:600}
+  .res b{display:block;font-size:52px;color:var(--text);font-weight:800;line-height:1.05}
+  .track{position:relative;height:16px;border-radius:9px;background:#eef0f4;margin:36px 0 8px}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--green);width:0;transition:width 1.1s cubic-bezier(.3,.8,.3,1)}
+  .track .you{position:absolute;top:-30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;color:var(--coral);white-space:nowrap}
+  .track .you::after{content:"";width:3px;height:24px;background:var(--coral);border-radius:3px;margin-top:2px}
+  .gain{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:12px 14px;margin-top:18px;font-weight:700;font-size:15px;line-height:1.3}
+  .gain b{font-size:22px;white-space:nowrap}
+  .gain small{display:block;font-size:12.5px;font-weight:600;opacity:.8}
+  .gain.win{background:var(--gold-soft)} .gain.win b{color:var(--gold)}
+  .gain.bull{background:linear-gradient(90deg,#fff1cc,#ffd9cc)} .gain.bull b{color:#c2432a}
+  .gain.miss{background:var(--bg);color:var(--muted)} .gain.miss b{color:#b5bac4}
+  .gain.cash{background:#f5b73b;color:#3a2a00}
+  .why{border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:600;font-size:14.5px;line-height:1.45;background:var(--bg)}
+  .src{font-size:12px;color:var(--muted);margin-top:10px}
+  .offer{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .offer .oic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .offer .otx{flex:1;min-width:0}
+  .offer .otx b{display:block;font-size:14.5px;font-weight:700;color:var(--text);line-height:1.3}
+  .offer .otx small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:1px}
+  .offer .otx em{display:block;font-style:normal;font-size:11.5px;color:#a3a8b3;font-weight:700;margin-top:4px}
+  .offer .chev{flex:none;color:#b9bfca;font-size:20px}
+  .adslot{margin-top:14px;height:50px;border-radius:12px;border:1.5px dashed #d3d7de;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#a3a8b3;text-transform:uppercase;letter-spacing:.05em}
+
+  /* surprises during the round */
+  .prog i.g{background:#fbe3a6}
+  .prog i.g.d{background:#f5b73b}
+  .qinfo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 2px 0;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .qinfo .hot{display:inline-flex;align-items:center;gap:5px}
+  .qinfo .hot i{width:8px;height:8px;border-radius:50%;background:#e3e6eb;display:inline-block}
+  .qinfo .hot i.on{background:var(--coral)}
+  .qinfo .hot.won{color:var(--gold)}
+  .hotnote{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:6px}
+
+  /* summary */
+  .sumtop{text-align:center;margin-top:10px}
+  .sumtop .e{display:flex;justify-content:center}
+  .sumtop .e .flag{width:64px;height:64px;border-radius:20px;background:var(--card);box-shadow:0 1px 4px rgba(20,30,50,.08)}
+  .sumtop .e .flag svg{width:42px}
+  .recap{padding:6px 16px}
+  .rec{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:13.5px;font-weight:600}
+  .rec + .rec{border-top:1px solid var(--line)}
+  .rec .t{flex:1;min-width:0}
+  .rec .t small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:1px}
+  .rec .p{flex:none;font-weight:800;color:var(--gold)}
+  .rec .p.z{color:#b5bac4}
+  .rec .gtag{font-size:10.5px;font-weight:800;color:#3a2a00;background:#f5b73b;border-radius:99px;padding:1px 6px;margin-left:5px}
+  .bonusrow{display:flex;align-items:center;gap:10px;background:var(--gold-soft);border-radius:14px;padding:11px 14px;margin:4px 0 10px;font-size:14px;font-weight:700;color:#5c4300}
+  .bonusrow b{margin-left:auto;color:var(--gold)}
+  .nextc .row{display:flex;align-items:center;gap:12px;margin-top:10px}
+  .nextc .row h3{font-size:18px;font-weight:800}
+  .nextc .cta{margin-top:14px}
+  .sumtop h2{margin-top:6px}
+  .sumtop .tot{font-size:40px;font-weight:800;color:var(--gold);margin-top:6px}
+  .sumtop .sub{font-size:14px;color:var(--muted);font-weight:600;margin-top:2px}
+  .giftwin{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#fff1cc,#ffe6c7);border-radius:18px;padding:14px;margin-top:16px}
+  .giftwin .emo{width:46px;height:46px;border-radius:14px;background:#fff;font-size:24px}
+  .giftwin b{display:block;font-size:15.5px}
+  .giftwin small{display:block;font-size:13px;color:#7a5600;font-weight:600}
+  .adbig{margin-top:16px;height:120px;border-radius:16px;border:1.5px dashed #d3d7de;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#a3a8b3;text-transform:uppercase;letter-spacing:.05em;text-align:center;line-height:1.5}
+
+  /* how it works */
+  .hback{display:flex;align-items:center;gap:10px}
+  .sec{margin-top:22px}
+  .sec h4{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .rule{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4;font-weight:600}
+  .rule:first-of-type{border-top:0}
+  .rule .emo{width:36px;height:36px;border-radius:12px;background:var(--bg);font-size:18px}
+  .rule > span:not(.emo){flex:1}
+  .rule small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+  .rule > b{flex:none;font-size:14px;font-weight:800;white-space:nowrap}
+  .ptable{display:grid;grid-template-columns:1fr auto;gap:0;margin-top:4px;font-size:14px}
+  .ptable div{padding:8px 0;border-top:1px solid var(--line);font-weight:600}
+  .ptable div:nth-child(even){text-align:right;font-weight:800;color:var(--gold)}
+  .ptable div:nth-child(-n+2){border-top:0}
+  .fair{background:var(--green-soft);border-radius:16px;padding:14px;margin-top:22px;font-size:14px;line-height:1.45;color:#1f5f48;font-weight:600}
+  .fair b{color:var(--text)}
+
+  /* cash out */
+  .amt{text-align:center;margin-top:18px}
+  .amt small{display:block;font-size:14px;color:var(--muted);font-weight:700}
+  .amt b{font-size:48px;font-weight:800}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:13px 14px;margin-top:10px}
+  .opt.on{border-color:var(--green)}
+  .opt .emo{width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:20px}
+  .opt .mid{flex:1}
+  .opt b{display:block;font-size:15px}
+  .opt small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+  .radio{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--line) inset}
+  .opt.on .radio{box-shadow:0 0 0 7px var(--green) inset}
+  .field{margin-top:14px}
+  .field label{font-size:13px;font-weight:700;color:var(--muted)}
+  .field input{display:block;width:100%;margin-top:6px;border:2px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;outline:none;background:var(--card)}
+  .field input:focus{border-color:var(--green)}
+  .check{width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;margin:40px auto 0}
+
+  /* overlays */
+  .adplay{position:absolute;inset:0;z-index:20;background:#101218;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800}
+  .adplay.on{display:flex}
+  .adplay .box{width:260px;height:150px;border-radius:16px;border:1.5px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em}
+  .adplay small{font-size:13px;color:rgba(255,255,255,.6);font-weight:600}
+  .shade{position:absolute;inset:0;background:rgba(15,25,40,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:15}
+  .shade.on{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:16;background:var(--card);border-radius:26px 26px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+  .sheet.on{transform:none}
+  .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+  .sheet .bigemo{font-size:52px;text-align:center}
+  .sheet h3{font-size:22px;font-weight:800;text-align:center;margin-top:6px}
+  .sheet p{color:var(--muted);font-size:14.5px;text-align:center;margin-top:6px;line-height:1.45}
+  .expline{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:12px 14px;margin-top:16px;text-align:left}
+  .expline .emo{width:40px;height:40px;border-radius:12px;background:#ecebfb;font-size:20px}
+  .expline .mid{flex:1}
+  .expline b{display:block;font-size:15px}
+  .expline small{display:block;font-size:12.5px;color:var(--gold);font-weight:700}
+  .expline .am{font-weight:800}
+  .confetti{position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall linear forwards}
+  .toast{position:absolute;left:20px;right:20px;bottom:90px;z-index:30;background:#17191f;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;text-align:center;line-height:1.4;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none}
+  .toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screens">
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="screen on" id="s-main">
+      <div class="top">
+        <div>
+          <h2>Guess &amp; Earn 🌍</h2>
+          <p class="lead">Guess real numbers about the world. <b>The closer, the more points.</b></p>
+        </div>
+        <button class="qmark emo" id="openHow" aria-label="How it works">?</button>
+      </div>
+
+      <button class="card lvl" id="levelCard"></button>
+      <div class="hero" id="playCard"></div>
+      <div class="card dollar" id="dollarCard" style="display:none"></div>
+      <div class="card" id="walletCard"></div>
+      <div class="shead"><h4>Extra rewards</h4><button class="link" id="howLink2">How it works ›</button></div>
+      <div class="card ways" id="progCard"></div>
+
+      <!-- hidden demo helper: press D on the keyboard to show/hide (viewers never see it) -->
+      <p class="sketchnote" id="demoBar" style="display:none">Sketch · numbers are examples (Ana in the USA: 1,000 points = $0.70 · in Nigeria ≈ $0.05)<br>
+        Demo: <button id="dGift">Almost a bonus round</button> · <button id="dCash">Loyal with $5</button> · <button id="dLoyal">Next level state</button> · <button id="dActive">Back after a break</button> · <button id="dSun">Sunday</button> · <button id="dMission">Mission done</button> · <button id="dReset">Start again</button></p>
+    </section>
+
+    <!-- ================= QUESTION ================= -->
+    <section class="screen" id="s-q">
+      <div class="rtop">
+        <button class="xbtn" id="qClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="prog" id="prog"></div>
+        <span class="ppill" id="ppill"></span>
+      </div>
+      <div class="qinfo" id="qinfo"></div>
+      <div class="card qcard" id="qcard"></div>
+    </section>
+
+    <!-- ================= ROUND SUMMARY ================= -->
+    <section class="screen" id="s-sum">
+      <div class="sumtop"><div class="e" id="sEmo"></div><h2 id="sTitle"></h2><div class="tot" id="sTot"></div><div class="sub" id="sSub"></div></div>
+      <div class="card recap" id="sRecap"></div>
+      <div id="sGift"></div>
+      <div class="card" id="sWallet"></div>
+      <div class="card nextc" id="sNextCard"><div class="lbl" id="sNextLbl">Up next</div><div class="row" id="sNextRow"></div><button class="cta" id="sNext"></button></div>
+      <div class="adbig">Ad<br>only between rounds</div>
+      <button class="cta ghost" id="sHome" style="margin-top:12px">Back to Guess &amp; Earn</button>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section class="screen" id="s-how">
+      <div class="hback"><button class="xbtn" id="howBack" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2>How it works</h2></div>
+
+      <div class="sec"><h4>1 · Play rounds</h4>
+        <div class="rule"><span class="emo">🌍</span><span>One round = one country, 5 questions<small>Every round is a different country. Work, school, money, internet and life. About 1 minute.</small></span></div>
+        <div class="rule"><span class="emo">🎮</span><span>3 free rounds a day<small>Want more? Watch a short ad for each extra round, up to 5. Loyal players up to 7.</small></span><b>3 + 2</b></div>
+        <div class="rule"><span class="emo">⏱</span><span>20 seconds per question<small>When time is up, your slider position counts.</small></span><b>20 s</b></div>
+      </div>
+
+      <div class="sec"><h4>2 · Get points</h4>
+        <div class="ptable">
+          <div>🎯 Exactly right</div><div>200</div>
+          <div>Within 1%</div><div>120</div>
+          <div>Within 3%</div><div>60</div>
+          <div>Within 6%</div><div>30</div>
+          <div>Within 10%</div><div>10</div>
+          <div>Further off</div><div style="color:var(--muted)">0</div>
+        </div>
+        <div class="rule"><span class="emo">🌟</span><span>Golden question<small>One question a day counts double.</small></span><b>×2</b></div>
+        <div class="rule"><span class="emo">🔥</span><span>Hot round<small>3 or more guesses within 3% in one round.</small></span><b>+100</b></div>
+      </div>
+
+      <div class="sec"><h4>3 · Need help?</h4>
+        <div class="rule"><span class="emo">💡</span><span>One hint per round<small>Watch a short ad and we tell you the range, like “between 20% and 50%”. A question with a hint gives half points. Loyal players get the hint free.</small></span><b>½</b></div>
+        <div class="rule"><span class="emo">🔁</span><span>Second chance<small>Missed by more than 10%? Watch a short ad, we tell you “higher” or “lower”, and you guess again for half points. Once per round.</small></span><b>½</b></div>
+      </div>
+
+      <div class="sec"><h4>4 · Your wallet</h4>
+        <div class="rule"><span class="emo">⭐</span><span>Points become money by themselves<small>In your country: 1,000 points = $0.70, based on what ads here earn, so the game can always pay you. Points you have always keep their value.</small></span><b>$0.70</b></div>
+        <div class="rule"><span class="emo">▶️</span><span>A bonus round every 3,000 points<small>Free, no ad needed.</small></span></div>
+        <div class="rule"><span class="emo">🎉</span><span>Your first $1<small>After 7 active days, cash out your first $1 as soon as you have it. Just confirm your email first. It shows you it really works.</small></span><b>$1</b></div>
+        <div class="rule"><span class="emo">💰</span><span>Cash out once a month, for Loyal players<small>From $5, to PayPal or Airtm. Arrives within 10 business days. Not Loyal right now? Your money stays in your wallet and waits for you.</small></span><b>$5</b></div>
+        <div class="rule"><span class="emo">⏳</span><span>Points last as long as you play<small>If you don't play for 6 months, your points expire. We email you a month before.</small></span></div>
+      </div>
+
+      <div class="sec" id="howLevels"><h4>5 · Player levels</h4>
+        <div class="rule"><span class="emo">🗓️</span><span>What is an active day?<small>A day when you play at least 3 rounds. Play 3 rounds every day to keep your 🔥 streak going.</small></span></div>
+        <div class="rule"><span class="emo">🌱</span><span>New player<small>Your first 7 active days.</small></span></div>
+        <div class="rule"><span class="emo">⭐</span><span>Regular player<small>3 free rounds a day, 2 more with a short ad. Hints with a short ad. You collect money and can cash out your first $1. After that, cash-out is from $5, when you're Loyal.</small></span></div>
+        <div class="rule"><span class="emo">🔥</span><span>Loyal player<small>16 active days in the last 4 weeks, about 4 a week. Cash-out unlocked, 4 extra rounds a day (with a short ad), free and sharper hints. Every Loyal month unlocks a new country.</small></span></div>
+        <div class="rule"><span class="emo">⚠️</span><span>Away for a few days?<small>You get 7 days to catch up before you lose Loyal. If you don't, you're a Regular player again, and your money waits.</small></span></div>
+        <div class="rule"><span class="emo">👋</span><span>Coming back<small>Were you Loyal before? 8 active days in 2 weeks and you're Loyal again.</small></span></div>
+      </div>
+
+      <div class="sec"><h4>6 · Extra rewards</h4>
+        <div class="rule"><span class="emo">🎯</span><span>Monthly mission<small>One mission a month, like “play and note your spending on 20 days”. Complete it and get 5,000 bonus points. No luck needed.</small></span><b>+5,000</b></div>
+        <div class="rule"><span class="emo">💎</span><span>The Sunday question<small>Note your spending on 5 days to unlock it. Within 1% wins 1,500 points, within 3% wins 200 points.</small></span><b>+1,500</b></div>
+      </div>
+
+      <div class="sec"><h4>7 · Where the questions come from</h4>
+        <div class="rule"><span class="emo">📚</span><span>Public data<small>World Bank, United Nations, UNESCO, International Labour Organization and others.</small></span></div>
+        <div class="rule"><span class="emo">📊</span><span>From our community<small>Some questions come from our own surveys, anonymous and in totals. Questions no other game has. (In this sketch these numbers are examples.)</small></span></div>
+        <div class="rule"><span class="emo">🤝</span><span>Partner offers<small>Only when it really fits the question, we sometimes show one helpful offer from a partner, like free online courses after a question about college. Always marked “Sponsored”, at most one per round, never loans.</small></span></div>
+      </div>
+
+      <div class="fair">🛡️ <b>Fair for everyone.</b> No lottery and no luck: points come from your guesses. One account per phone number, and we check it once before your first cash-out.</div>
+    </section>
+
+    <!-- ================= CASH OUT ================= -->
+    <section class="screen" id="s-co">
+      <div class="hback"><button class="xbtn" id="coBack" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Cash out</h2></div>
+      <div class="amt"><small>You get</small><b id="coAmt"></b></div>
+      <button class="opt on" data-m="PayPal"><span class="emo">💳</span><span class="mid"><b>PayPal</b><small>To your PayPal email</small></span><span class="radio"></span></button>
+      <button class="opt" data-m="Airtm"><span class="emo">🌐</span><span class="mid"><b>Airtm</b><small>To your Airtm email</small></span><span class="radio"></span></button>
+      <div class="field"><label for="coEmail">Your email</label><input id="coEmail" type="email" value="ana.o@mail.com" autocomplete="off"></div>
+      <button class="cta green" id="coGo"></button>
+    </section>
+    <section class="screen" id="s-coDone">
+      <div class="check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 style="text-align:center;margin-top:18px" id="doneT"></h2>
+      <p class="lead" style="text-align:center" id="doneP"></p>
+      <button class="cta" id="doneBack">Back to Guess &amp; Earn</button>
+    </section>
+
+  </div>
+
+  <nav class="nav">
+    <button data-tab="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-tab="Goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Goals</button>
+    <button data-tab="Expenses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Expenses</button>
+    <button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>Guess &amp; Earn</button>
+  </nav>
+
+  <div class="adplay" id="adplay"><div class="box">Short ad</div><span id="adTxt">Ad · 5s</span><small>Thanks! This keeps the game free.</small></div>
+  <div class="shade" id="shade"></div>
+  <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+  <div class="confetti" id="confetti"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const usd = n => '$' + n.toFixed(2);
+const ptsTo = d => Math.max(0, Math.ceil(Math.round(d/RATE*1000*100)/100));   // points needed for $d (no float noise)
+
+// ---------- rules (example: a player in the USA) ----------
+const RATE = 0.70;              // $ per 1,000 points in the USA (example value)
+const PAYOUT = 5, FIRST = 1;    // cash-out at $5, only for Loyal players · first $1 once, after 7 active days
+const CASH_EVERY = 30;          // Loyal cash-out at most once every 30 days (the first $1 doesn't count)
+const BONUS_EVERY = 3000;       // a free bonus round every 3,000 points
+const SUNDAY_PTS = 1500;        // the Sunday question: within 1% (≈ $1 in the USA)
+const LOYAL_NEED = 16, COMEBACK_NEED = 8;   // Loyal = 16 active days in the last 28 · comeback = 8 in 14
+const PTS_ROUND = 190;          // average points per round (for the "at your pace" estimate)
+const MISSION_PTS = 5000;
+const ROUND = 5, Q_TIME = 20, HOT = 100, SECOND_MAX = 1;   // second chance: only once per round (offered at the first big miss)
+const pts = off => off===0?200 : off<=1?120 : off<=3?60 : off<=6?30 : off<=10?10 : 0;
+
+const MY = 'Nigeria';   // the 3rd round's country (Ana herself plays from the USA)
+const Q = [
+  {c:'Kenya', t:'💼 Work', e:'💼', q:'What % of young people (15–24) in Kenya can\'t find a job?', real:13, why:'Lower than many think. But many young Kenyans work in small, informal jobs with low pay.', src:'International Labour Organization, 2023'},
+  {c:'Kenya', t:'💰 Money', e:'📱', q:'What % of adults in Kenya send or receive money with their phone?', real:79, why:'More than in most rich countries! Many Kenyans pay and save without a bank.', src:'World Bank (Global Findex), 2021'},
+  // partner offer (affiliate): only where it really fits the question, never on question 1 or 2, at most one per round,
+  // it takes the place of the banner ad (not one more thing on screen), never loans
+  {c:'Kenya', t:'🎓 Education', e:'🎓', q:'What % of young Kenyans go on to college or university?', real:12, why:'About 1 in 8. Many families save for years to pay for it.', src:'UNESCO, 2022',
+    offer:{e:'🎓', t:'Learn from top universities online', s:'Many courses are free', by:'e.g. Coursera'}},
+  {c:'Kenya', t:'🌐 Internet', e:'🌐', q:'What % of people in Kenya use the internet?', real:40, why:'Phones first: most Kenyans go online only on their mobile.', src:'International Telecommunication Union, 2023'},
+  {c:'Kenya', t:'🏙️ Life', e:'🏡', q:'What % of people in Kenya live in cities?', real:29, why:'Most Kenyans still live in the countryside, but cities like Nairobi grow fast.', src:'World Bank, 2023'},
+  {c:'Indonesia', t:'💼 Work', e:'💼', q:'What % of young people (15–24) in Indonesia can\'t find a job?', real:14, why:'Those with digital skills find work faster.', src:'International Labour Organization, 2023'},
+  {c:'Indonesia', t:'🎓 Education', e:'🎓', q:'What % of young Indonesians go on to college or university?', real:36, why:'More than 1 in 3, and it has almost doubled in 20 years.', src:'UNESCO, 2022'},
+  {c:'Indonesia', t:'💰 Money', e:'🏦', q:'What % of adults in Indonesia have a bank account?', real:52, why:'About half. E-wallets on the phone are growing even faster than banks.', src:'World Bank (Global Findex), 2021'},
+  {c:'Indonesia', t:'🌐 Internet', e:'🌐', q:'What % of people in Indonesia use the internet?', real:66, why:'About 2 in 3, and most of them use it on a phone.', src:'International Telecommunication Union, 2023'},
+  {c:'Indonesia', t:'📊 From our community', e:'📊', comm:true, q:'In our community survey, what % of people in Indonesia say they save some money every month?', real:47, why:'Almost half! Most of them save small amounts, often in an e-wallet.', src:'Opinodo community survey · example number'},
+  {c:MY, t:'💼 Work', e:'💼', q:'What % of workers in Nigeria have an informal job (no contract, no benefits)?', real:92, why:'Almost everyone! Small trade, farming and day jobs are how most people earn.', src:'International Labour Organization, 2023'},
+  {c:MY, t:'📊 From our community', e:'📊', comm:true, q:'In our community survey, what % of people in Nigeria say their biggest monthly cost is food?', real:58, why:'More than half. That\'s why a small saving on groceries makes a big difference.', src:'Opinodo community survey · example number'},
+  {c:MY, t:'💰 Money', e:'🏦', q:'What % of adults in Nigeria have a bank account?', real:45, why:'Less than half. Many people keep their savings at home or in a savings group.', src:'World Bank (Global Findex), 2021'},
+  {c:MY, t:'🌐 Internet', e:'🌐', q:'What % of people in Nigeria use the internet?', real:55, why:'More than half, almost all of them on mobile phones.', src:'International Telecommunication Union, 2023'},
+  {c:MY, t:'🏙️ Life', e:'👶', q:'What % of people in Nigeria are children under 15?', real:42, why:'Almost half! Nigeria is one of the youngest countries in the world.', src:'United Nations, 2023'},
+  {c:'Philippines', t:'💼 Work', e:'💼', q:'What % of young people (15–24) in the Philippines can\'t find a job?', real:7, why:'Lower than most guess. But many young Filipinos work in short, low-paid jobs, and many go abroad to work.', src:'International Labour Organization, 2023'},
+  {c:'Philippines', t:'💰 Money', e:'🏦', q:'What % of adults in the Philippines have an account at a bank or a mobile money app?', real:51, why:'About half, up from a third in 2017. Phone wallets made the big jump.', src:'World Bank (Global Findex), 2021'},
+  {c:'Philippines', t:'🌐 Internet', e:'🌐', q:'What % of people in the Philippines use the internet?', real:84, why:'More than 8 in 10! Filipinos are some of the most active social media users in the world.', src:'International Telecommunication Union, 2023'},
+  {c:'Philippines', t:'🏙️ Life', e:'🏡', q:'What % of people in the Philippines live in cities?', real:48, why:'About half. Manila is one of the most crowded cities on Earth.', src:'World Bank, 2023'},
+  {c:'Philippines', t:'🏙️ Life', e:'👶', q:'What % of people in the Philippines are children under 15?', real:29, why:'More than 1 in 4. A young country, but families are getting smaller.', src:'United Nations, 2023'},
+  {c:'Brazil', t:'💼 Work', e:'💼', q:'What % of young people (15–24) in Brazil can\'t find a job?', real:18, why:'Almost 1 in 5. It has been going down since 2021.', src:'International Labour Organization, 2023'},
+  {c:'Brazil', t:'💰 Money', e:'🏦', q:'What % of adults in Brazil have an account at a bank or a mobile money app?', real:84, why:'More than 8 in 10, up from 70% in 2017. Instant phone payments helped a lot.', src:'World Bank (Global Findex), 2021'},
+  {c:'Brazil', t:'🌐 Internet', e:'🌐', q:'What % of people in Brazil use the internet?', real:84, why:'More than 8 in 10, about the same as in many European countries.', src:'International Telecommunication Union, 2023'},
+  {c:'Brazil', t:'🏙️ Life', e:'🏙️', q:'What % of people in Brazil live in cities?', real:88, why:'Almost everyone! Brazil is far more urban than most people think.', src:'World Bank, 2023'},
+  {c:'Brazil', t:'🏙️ Life', e:'👶', q:'What % of people in Brazil are children under 15?', real:20, why:'Only 1 in 5, down from 3 in 10 in the year 2000. Brazil is getting older fast.', src:'United Nations, 2023'}
+];
+const DOLLAR = {c:'Kenya', t:'💎 The Sunday question', e:'💎', q:'What % of adults in Kenya borrowed money from family or friends last year?', real:41, why:'Family and friends are still the most common way to borrow in Kenya.', src:'World Bank (Global Findex), 2021'};
+const GOLDEN = 3;   // 4th question of the FIRST round, so the demo shows it
+const FLAG = {
+  Kenya:'<rect width="30" height="20" fill="#006600"/><rect width="30" height="14" fill="#fff"/><rect width="30" height="13" fill="#bb0000"/><rect width="30" height="7" fill="#fff"/><rect width="30" height="6" fill="#000"/><ellipse cx="15" cy="10" rx="3.2" ry="6.2" fill="#bb0000" stroke="#000" stroke-width=".7"/>',
+  Indonesia:'<rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ce1126"/>',
+  Nigeria:'<rect width="30" height="20" fill="#008751"/><rect x="10" width="10" height="20" fill="#fff"/>',
+  Philippines:'<rect width="30" height="20" fill="#ce1126"/><rect width="30" height="10" fill="#0038a8"/><path d="M0 0L17.3 10L0 20Z" fill="#fff"/><circle cx="6" cy="10" r="2.2" fill="#fcd116"/>',
+  Brazil:'<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5L27.5 10L15 17.5L2.5 10Z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.3" fill="#002776"/>'
+};
+const flagImg = c => `<svg viewBox="0 0 30 20" aria-label="${c} flag">${FLAG[c]}</svg>`;
+const roundCountry = r => Q[(r*ROUND) % Q.length].c;
+
+// ---------- state ----------
+let S, G;
+function reset(){
+  // Ana in the USA, about 4 weeks in: 18 active days so far, 15 of them in the last 4 weeks
+  // (1 more active day = Loyal). She cashed out her first $1 after week 1; since then she
+  // collected 11,200 ⭐ ≈ $7.84, locked until she's Loyal.
+  // level: 'new' | 'regular' | 'loyal'. Active day = at least 3 rounds played that day.
+  S = { pts: 11200, cash: 0, bonusRounds: 0, nextBonus: 12000, bonusRoundsUsed:0,
+        level:'regular', loyal:false, newDays:7, activeTotal:18, active28:15, warn:false,
+        wasLoyal:false, comeback:0, loyalMonth:1, firstDone:true, email:true, cashWait:0,
+        streak:5, todayCounted:false, daysWk:5, roundsDay:4,
+        mission:17, missionGoal:20, missionDone:false, sunday:false, dollarDone:false, notes:3 };
+  G = { done:0, adRounds:0, round:[], offs:[], hintUsed:false, seconds:0, mode:'q',
+        guess:50, hint:null, dir:null, phase:'guess', isSecond:false, qLeft:Q_TIME };
+}
+reset();
+const wallet = () => S.cash + S.pts/1000*RATE;
+// free rounds are 3 for everyone; extra rounds come WITH a short ad: Regular 2, Loyal 4
+const freeRounds = () => 3;
+const roundsOpen = () => freeRounds() + G.adRounds + S.bonusRoundsUsed;
+const maxRounds = () => freeRounds() + (S.loyal ? 4 : 2);
+// first $1: once, after 7 active days, as soon as it's really in the wallet (any level, email confirmed)
+const firstReady = () => !S.firstDone && S.activeTotal >= 7 && S.email && wallet() >= FIRST;
+// everything else: only Loyal players can cash out, at most once every 30 days (also during the 7-day warning)
+const canCash = () => S.level==='loyal' && wallet() >= PAYOUT && !S.cashWait;
+// "at your pace": weeks to $5 from the player's own rhythm (active days a week × rounds a day)
+function paceWeeks(roundsDay){
+  const perWeek = S.daysWk * roundsDay * PTS_ROUND / 1000 * RATE;
+  return Math.max(0, (PAYOUT - wallet()) / perWeek);
+}
+const paceTxt = wk => wk <= 1 ? 'about a week' : wk <= 8 ? `about ${Math.round(wk)} weeks` : `about ${Math.round(wk/4.33)} months`;
+
+// ---------- navigation ----------
+let cur = 's-main';
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on','back'));
+  if (id!=='s-main') $(cur).classList.add('back');
+  $(id).classList.add('on'); $(id).scrollTop = 0; cur = id;
+}
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.tm); toast.tm=setTimeout(()=>el.classList.remove('on'),2400); }
+document.querySelectorAll('.nav [data-tab]').forEach(b=>b.onclick=()=>toast(`${b.dataset.tab} is in the full prototype. This sketch is only Guess & Earn.`));
+
+// ---------- dashboard ----------
+// The wallet bar always measures only to the NEXT bonus round (every 3,000 points),
+// so the player sees it fill up every few days, not a tiny bit of a long $5 bar.
+function seg(pts){
+  const to = S.nextBonus, from = to - BONUS_EVERY;
+  return { from, to, pct: Math.max(0, Math.min(100, (pts-from)/(to-from)*100)) };
+}
+function walletHTML(w, startPct, barId){
+  const s = seg(S.pts);
+  // status line: what can I do with my money right now?
+  let msg = '';
+  if (canCash()) msg = `<div class="wmsg ready"><span>🎉 <b>You can cash out!</b></span>${barId?'':'<button class="cashbtn" id="cashOut">Cash out '+usd(w)+'</button>'}</div>`;
+  let cl = '';
+  if (!barId){
+    if (S.level==='loyal' && S.cashWait) cl = `<div class="cline lock">✓ Cashed out this month · next cash-out in ${S.cashWait} days</div>`;
+    else if (S.level==='loyal') cl = w >= PAYOUT ? '' : `<div class="cline">✓ Cash-out unlocked at $${PAYOUT}, once a month</div>`;
+    // the "X more days" count lives only in the level card at the top, not twice
+    else cl = `<div class="cline lock">🔒 Cash-out at $${PAYOUT} unlocks when you're Loyal</div>`;
+  }
+  const pace = '';
+  return `
+    <div class="lbl">Your wallet</div>
+    <div class="wsum">${fmt(S.pts)} ⭐</div>
+    <div class="wsub">≈ ${usd(w)}${w < PAYOUT ? ' of $'+PAYOUT : ''}</div>
+    <div class="seg"><div class="stop">Next bonus round</div>
+      <div class="bar"><i ${barId?'id="'+barId+'"':''} style="width:${startPct===undefined?s.pct:startPct}%"></i></div></div>
+    ${msg}${pace}${cl}${(!barId && S.homePts && S.level==='new') ? `<div class="cline">⭐ ${fmt(S.homePts)} points from your Ghana guess</div>` : ''}`;
+}
+
+// level card under the title: where the player is and what's next. Never a formula, only "X more days".
+function levelHTML(){
+  const lbar = (n, of) => `<div class="lbar"><i style="width:${Math.min(100,n/of*100)}%"></i></div>`;
+  if (S.level==='new') return `
+    <div class="l1">🌱 New player<span class="r">${S.newDays} of 7 active days</span></div>
+    ${lbar(S.newDays,7)}`;
+  if (S.level==='loyal' && S.warn) return `
+    <div class="l1">🔥 Loyal player<span class="r warn">Play 2 more days this week</span></div>
+    ${lbar(S.active28, LOYAL_NEED)}
+    <small class="warn">⚠️ You've been away a bit. Play 2 more days in the next 7 days to stay Loyal and keep cash-out unlocked. Your money is safe either way.</small>`;
+  if (S.level==='loyal') return `
+    <div class="l1">🔥 Loyal player<span class="r">month ${S.loyalMonth}</span></div>
+    ${lbar(1,1)}`;
+  if (S.wasLoyal) return `
+    <div class="l1">👋 Welcome back!<span class="r">${S.comeback} of ${COMEBACK_NEED} active days</span></div>
+    ${lbar(S.comeback, COMEBACK_NEED)}
+    <small>Your money waited for you.</small>`;
+  const need = LOYAL_NEED - S.active28;
+  return `
+    <div class="l1">⭐ Regular player<span class="r">${need} more day${need===1?'':'s'} to Loyal</span></div>
+    ${lbar(S.active28, LOYAL_NEED)}`;
+}
+
+// daily streak: days in a row with an active day (3 rounds). Today counts once 3 rounds are done.
+const streakTag = () => `<span class="streak" title="Days in a row with 3 rounds">🔥 ${S.streak} day${S.streak===1?'':'s'}</span>`;
+
+function renderMain(){
+  if (S.bonusRoundsUsed===undefined) S.bonusRoundsUsed = 0;
+
+  // level card
+  const lc = $('levelCard');
+  lc.className = 'card lvl' + (S.level==='loyal' ? ' loyal' : '');
+  lc.innerHTML = levelHTML();
+  lc.onclick = () => { go('s-how'); $('s-how').scrollTop = $('howLevels').offsetTop - 16; };
+
+  // play card
+  const rDone = Math.floor(G.done/ROUND);
+  const free = freeRounds(), max = maxRounds();
+  const open = free + G.adRounds + S.bonusRoundsUsed;
+  const avail = open - rDone;
+  // only 3 dots = the 3 rounds of an active day (extra rounds are not dots: "1 of 3" must match what you see)
+  const slots = [];
+  for (let r=0; r<3; r++){
+    let cls = r < rDone ? 'd' : '';
+    if (!cls && r===rDone && avail>0) cls='now';
+    slots.push(`<i class="${cls}"></i>`);
+  }
+  const rounds = `<div class="rounds">${slots.join('')}</div>`;
+  const metro = `<button class="metro" id="toMetro"><span class="emo">📋</span><span><b>Want to earn more today?</b><small>Take a survey on MetroOpinion</small></span><span class="chev">›</span></button>`;
+  const pc = $('playCard');
+  pc.className = 'hero';
+  if (avail > 0){
+    const c = roundCountry(rDone), mid = G.done % ROUND;
+    const lbl = rDone < free ? 'Next round' : rDone < free + S.bonusRoundsUsed ? 'Bonus round' : 'Extra round';
+    const foot = mid ? `You stopped at question ${mid+1}` : rDone < 3 ? 'Today' : '✓ Active day';
+    pc.innerHTML = `
+      <div class="lbl">${lbl}</div>
+      <div class="row"><span class="emo flag">${flagImg(c)}</span><div><h3>${c}</h3><div class="meta">5 questions about life in ${c} · 1 min</div></div><button class="playbtn" id="play">${mid?'Continue':'Play'}</button></div>
+      <div class="pfoot">${rounds}<span>${foot}</span>${streakTag()}</div>
+      `;
+  } else if (S.bonusRounds > 0){
+    pc.innerHTML = `
+      <div class="lbl">Bonus round</div>
+      <div class="row"><span class="emo flag">▶️</span><div><h3>A free extra round</h3><div class="meta">You collected another ${fmt(BONUS_EVERY)} ⭐. No ad needed.</div></div><button class="playbtn" id="useGift">Play</button></div>
+      <div class="pfoot">${rounds}<span>Bonus round</span>${streakTag()}</div>`;
+  } else if (rDone < max){
+    pc.innerHTML = `
+      <div class="lbl">${rDone} rounds played today</div>
+      <div class="row"><span class="emo flag">✅</span><div><h3>Nice work!</h3><div class="meta">Free rounds done. ${max - rDone} more possible today.</div></div></div>
+      <button class="cta ghost" id="adRound" style="margin-top:14px;padding:13px;font-size:15px">▶ One more round · watch a short ad</button>
+      <div class="pfoot">${rounds}<span>${rDone >= 3 ? '✓ Active day' : rDone+' of 3 rounds for an active day'}</span>${streakTag()}</div>
+      ${metro}`;
+  } else {
+    pc.innerHTML = `
+      <div class="lbl">${rDone} rounds played</div>
+      <div class="row"><span class="emo flag">✅</span><div><h3>Done for today!</h3><div class="meta">New countries tomorrow. Come back to keep your week going.</div></div></div>
+      <div class="pfoot">${rounds}<span>✓ Active day</span>${streakTag()}</div>
+      ${metro}`;
+  }
+  if ($('play')) $('play').onclick = startRound;
+  if ($('useGift')) $('useGift').onclick = () => { S.bonusRounds--; S.bonusRoundsUsed++; renderMain(); startRound(); };
+  if ($('adRound')) $('adRound').onclick = () => playAd(() => { G.adRounds++; renderMain(); startRound(); });
+  if ($('toMetro')) $('toMetro').onclick = () => toast('Opens MetroOpinion surveys');
+
+  // wallet card: big sum + one bar to the next gift + one sentence
+  $('walletCard').innerHTML = walletHTML(wallet());
+  if ($('cashOut')) $('cashOut').onclick = () => openCashOut(false);
+  if ($('cashFirst')) $('cashFirst').onclick = () => openCashOut(true);
+
+  // "Ways to earn more": Loyal, monthly mission, Sunday question — each explained in one line + progress
+  const bar = (n, of, txt) => `<div class="mini"><div class="mbar"><i style="width:${Math.min(100,n/of*100)}%"></i></div><span>${txt}</span></div>`;
+  const chev = '<span class="chev">›</span>';
+  // Loyal is no longer here: it lives in the level card at the top
+  const mission = S.missionDone
+    ? `<button class="way" data-how><span class="ic">🎯</span><span class="mid"><b>November mission complete!</b><small>+${fmt(MISSION_PTS)} ⭐ added to your wallet.</small></span>${chev}</button>`
+    : `<button class="way" data-how><span class="ic">🎯</span><span class="mid"><b>November mission</b><small>Play and note your spending on 20 days → +${fmt(MISSION_PTS)} ⭐ bonus</small>${bar(S.mission,S.missionGoal,S.mission+' of '+S.missionGoal+' days')}</span>${chev}</button>`;
+  let dollar;
+  if (S.sunday && !S.dollarDone) dollar = `<div class="way"><span class="ic">💎</span><span class="mid"><b>It's Sunday: your question is open!</b><small>One guess. Within 1% wins ${fmt(SUNDAY_PTS)} ⭐.</small></span><button class="playbtn gold" id="playDollar" style="padding:10px 16px;font-size:15px">Play</button></div>`;
+  else if (S.sunday) dollar = `<button class="way" data-how><span class="ic">💎</span><span class="mid"><b>The Sunday question</b><small>Done for this week. New one next Sunday.</small></span>${chev}</button>`;
+  else if (S.sundayLocked) dollar = `<button class="way" data-how><span class="ic">💎</span><span class="mid"><b>The Sunday question</b><small>Not unlocked this week (${S.notes} of 5 days). A new week starts Monday.</small></span>${chev}</button>`;
+  else dollar = `<button class="way" data-how><span class="ic">💎</span><span class="mid"><b>The Sunday question</b><small>${S.notes>=5 ? 'Unlocked! It opens on Sunday' : 'Note your spending on 5 days to unlock it'} → up to ${fmt(SUNDAY_PTS)} ⭐</small>${bar(S.notes,5,S.notes+' of 5 days')}</span>${chev}</button>`;
+  $('progCard').innerHTML = mission + dollar;
+  if ($('playDollar')) $('playDollar').onclick = startDollar;
+  document.querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>go('s-how'));
+}
+$('howLink2').onclick = () => go('s-how');
+$('openHow').onclick = () => go('s-how');
+$('howBack').onclick = () => { renderMain(); go('s-main'); };
+
+// ---------- question ----------
+function curQ(){ return G.mode==='dollar' ? DOLLAR : Q[G.done % Q.length]; }
+function startRound(){
+  G.mode='q';
+  if (G.done % ROUND === 0){ G.round=[]; G.offs=[]; G.recs=[]; G.hintUsed=false; G.seconds=0; }
+  newQ(); go('s-q');
+}
+function startDollar(){ G.mode='dollar'; newQ(); go('s-q'); }
+function newQ(){ G.guess=50; G.hint=null; G.dir=null; G.phase='guess'; G.isSecond=false; G.timedOut=false; G.qLeft = G.mode==='dollar'?15:Q_TIME; renderQ(); startTimer(); }
+
+let tm=null, adOn=false;
+function startTimer(){
+  stopTimer();
+  const total = G.qLeft;
+  tm = setInterval(()=>{
+    if (adOn) return;
+    G.qLeft = Math.max(0, G.qLeft-0.1);
+    if (G.mode==='dollar'){ const p=$('ppill'); if(p){ p.textContent='0:'+String(Math.ceil(G.qLeft)).padStart(2,'0'); p.classList.toggle('low', G.qLeft<=5);} }
+    else { const b=$('qtBar'); if (b){ b.style.width=(G.qLeft/total*100)+'%'; $('qtNum').textContent=Math.ceil(G.qLeft)+'s'; $('qtRow').classList.toggle('low', G.qLeft<=5); } }
+    if (G.qLeft<=0){ stopTimer(); timeUp(); }
+  },100);
+}
+// time ran out: no Guess clicked = no guess.
+// 0 points, no second chance; the Sunday question too. Then the right answer is shown.
+let tuT=null;
+function timeUp(){
+  G.timedOut = true;
+  if (G.mode!=='q'){ reveal(); return; }          // the Sunday question keeps its own timer pill
+  G.phase='timeup';
+  const d=document.createElement('div'); d.className='timeup';
+  d.innerHTML='<span class="ce">⏰</span><b>Time\'s up!</b><small>No guess this time.</small>';
+  $('qcard').appendChild(d);
+  tuT=setTimeout(()=>{ tuT=null; d.remove(); G.phase='guess'; reveal(); }, 1300);
+}
+function stopTimer(){ if (tm){ clearInterval(tm); tm=null; } }
+$('qClose').onclick = () => { stopTimer(); if (tuT){ clearTimeout(tuT); tuT=null; G.phase='guess'; } renderMain(); go('s-main'); };
+
+function topBar(){
+  const p = $('ppill');
+  if (G.mode==='dollar'){ $('prog').innerHTML='<span style="font-weight:800">💎 The Sunday question</span>'; p.className='ppill timer'; p.textContent='0:15'; $('qinfo').innerHTML=''; return; }
+  const inRound = G.phase==='reveal' ? (G.done-1)%ROUND : G.done%ROUND;
+  const start = (G.phase==='reveal' ? G.done-1 : G.done) - inRound;
+  // golden question is marked in the progress bar from the start of the round: a visible surprise ahead
+  $('prog').innerHTML = Array.from({length:ROUND},(_,k)=>`<i class="${k<inRound||(k===inRound&&G.phase==='reveal')?'d':k===inRound?'c':''}${start+k===GOLDEN?' g':''}"></i>`).join('');
+  // hot round tracker: 3 guesses within 3% = +100 at the end of the round
+  const close = G.offs.filter(o=>o<=3).length;
+  const hot = close >= 3
+    ? `<span class="hot won">🔥 Hot round! +${HOT}</span>`
+    : `<span class="hot">🔥 Hot round ${[0,1,2].map(k=>`<i class="${k<close?'on':''}"></i>`).join('')}</span>`;
+  $('qinfo').innerHTML = `<span>Question ${inRound+1} of ${ROUND}</span>${hot}`;
+  // during the game: only this round's points (the total is shown at the end of the round)
+  const roundPts = G.round.reduce((a,b)=>a+b,0);
+  p.className='ppill'; p.textContent = '+' + fmt(roundPts) + ' ⭐';
+}
+function tagsFor(q,i){
+  let t='';
+  if (G.mode==='q' && i===GOLDEN) t+='<span class="tag gold">🌟 Golden · ×2</span>';
+  if (q.comm) t+='<span class="tag comm">📊 From our community</span>';
+  if (G.isSecond) t+='<span class="tag second">🔁 Second chance · ½ points</span>';
+  return t ? `<div class="tags">${t}</div>` : '';
+}
+const head = q => `<div class="country"><span class="emo">${q.e}</span><span><b>${q.c}</b><small>${q.t}</small></span></div>`;
+
+function renderQ(){
+  const q=curQ(), i=G.done, box=$('qcard');
+  box.className = 'card qcard' + (G.mode==='dollar'?' dark':'') + (G.mode==='q'&&i===GOLDEN?' gold':'');
+  topBar();
+  let help = '';
+  if (G.mode==='q'){
+    if (G.dir) help = `<div class="dir">${G.dir==='high'?'⬇️ Lower than your first guess ('+G.first+'%)':'⬆️ Higher than your first guess ('+G.first+'%)'}</div>`;
+    if (G.hint) help += `<div class="hinttxt">💡 ${G.hint}<small>Half points for this question</small></div>`;
+    // hint: not on the first question of a round (that's where the second chance shows), one per round,
+    // with a short ad; Loyal players get it free. Once used, the button simply disappears.
+    else if (!G.isSecond && !G.hintUsed && G.done % ROUND > 0){
+      help += S.loyal
+        ? `<button class="hintbtn" id="hintBtn">💡 Use your free hint 🔥 <small>· Loyal · ½ points</small></button>`
+        : `<button class="hintbtn" id="hintBtn">💡 Get a hint · watch a short ad <small>· ½ points</small></button>`;
+    }
+  }
+  const tbar = G.mode==='q' ? `<div class="qtrow${G.qLeft<=5?' low':''}" id="qtRow"><span class="clk">⏱️</span><div class="qtime"><i id="qtBar" style="width:${G.qLeft/Q_TIME*100}%"></i></div><b id="qtNum">${Math.ceil(G.qLeft)}s</b></div>` : '';
+  box.innerHTML = tbar + tagsFor(q,i) + head(q) + `<div class="qtext">${q.q}</div>
+    <div class="big" id="gv">${G.guess}%</div>
+    <input type="range" id="gr" min="0" max="100" value="${G.guess}"><div class="rangev"><span>0%</span><span>100%</span></div>
+    ${help}
+    <button class="cta${G.mode==='dollar'?' gold':''}" id="guessBtn">Guess</button>`;
+  $('gr').oninput = e => { G.guess=+e.target.value; $('gv').textContent=G.guess+'%'; };
+  $('guessBtn').onclick = guess;
+  if ($('hintBtn')) $('hintBtn').onclick = () => S.loyal ? giveHint() : playAd(giveHint);
+}
+function giveHint(){
+  const r = curQ().real, w = S.loyal ? 10 : 30;
+  let lo = Math.round((r - w*(0.25+Math.random()*0.5))/5)*5;
+  lo = Math.max(0, Math.min(100-w, lo));
+  if (r < lo) lo = Math.max(0, Math.floor(r/5)*5);
+  if (r > lo+w) lo = Math.min(100-w, Math.ceil((r-w)/5)*5);
+  G.hint = `It's between ${lo}% and ${lo+w}%${S.loyal?' 🔥':''}`; G.hintUsed = true;
+  const g=G.guess; renderQ(); $('gr').value=g; $('gv').textContent=g+'%';
+}
+function playAd(then){
+  const a=$('adplay'); a.classList.add('on'); adOn=true; let n=5; $('adTxt').textContent='Ad · '+n+'s';
+  const t=setInterval(()=>{ n--; $('adTxt').textContent='Ad · '+n+'s'; if(n<=0){ clearInterval(t); a.classList.remove('on'); adOn=false; then(); } }, 600);
+}
+
+// Guess pressed: maybe offer a second chance before showing the answer
+function guess(){
+  if (G.phase!=='guess') return;
+  stopTimer();
+  const q=curQ(), off=Math.abs(G.guess-q.real);
+  if (G.mode==='q' && off>10 && !G.isSecond && G.seconds < SECOND_MAX){
+    G.phase='offer';
+    const high = G.guess > q.real;
+    // second chance = a small calm popup from the bottom; the question stays behind it
+    const show = () => { closeSheet(); G.seconds = SECOND_MAX; G.phase='guess'; reveal(); };   // said no: no more offers this round
+    sheet(`<div class="scico">${high?'⬇️':'⬆️'}</div>
+      <h3>${high?'Too high!':'Too low!'}</h3>
+      <p>The answer is ${high?'lower':'higher'} than ${G.guess}%.</p>
+      <button class="cta" id="tryAgain">Try again · watch a short ad</button>
+      <div class="scnote">Half points if you get it right</div>
+      <button class="skip2" id="showAns">Show the answer</button>`, show);
+    $('tryAgain').onclick = () => { closeSheet(); playAd(() => {
+      G.seconds++; G.isSecond=true; G.first=G.guess; G.dir = high?'high':'low';
+      G.phase='guess'; G.qLeft=Q_TIME; renderQ(); startTimer();
+    }); };
+    $('showAns').onclick = show;
+    return;
+  }
+  reveal();
+}
+
+function reveal(){
+  if (G.phase==='reveal') return;
+  stopTimer();
+  const q=curQ(), i=G.done, to=!!G.timedOut, off=to ? 999 : Math.abs(G.guess-q.real);
+  G.phase='reveal';
+  let gain, got=0;
+  if (G.mode==='dollar'){
+    S.dollarDone = true;
+    // the Sunday question pays POINTS: all rewards are points, money only appears at cash-out
+    if (to) gain = `<div class="gain miss pop"><span>⏰ Time's up. No guess this time.<small>A new Sunday question next week!</small></span><b>0</b></div>`;
+    else if (off<=1){ S.pts += SUNDAY_PTS; gain = `<div class="gain win pop"><span>${off===0?'Exactly right!':'Only 1% off!'} You get<small>Added to your wallet</small></span><b>+${fmt(SUNDAY_PTS)} ⭐</b></div>`; }
+    else if (off<=3){ S.pts += 200; gain = `<div class="gain win pop"><span>Off by ${off}%. So close! You get</span><b>+200 ⭐</b></div>`; }
+    else gain = `<div class="gain miss pop"><span>Off by ${off}%. Not this time. Next Sunday!</span><b>0</b></div>`;
+  } else {
+    const half = !!G.hint || G.isSecond;
+    got = Math.floor(pts(off) * (i===GOLDEN?2:1) * (half?0.5:1));
+    G.round.push(got); G.offs.push(off); S.pts += got; G.done++;
+    (G.recs = G.recs || []).push({t:q.t, guess:to?null:G.guess, real:q.real, got, gold:i===GOLDEN});
+    const extra = [i===GOLDEN?'Golden ×2':'', half?(G.isSecond?'Second chance: ½':'Hint: ½'):''].filter(Boolean).join(' · ');
+    const close = G.offs.filter(o=>o<=3).length;
+    const hotNote = off<=3 ? (close===3 ? `<div class="hotnote">🔥 Hot round! +${HOT} bonus at the end</div>` : close<3 ? `<div class="hotnote">🔥 ${close} of 3 close guesses for a hot round</div>` : '') : '';
+    gain = to ? `<div class="gain miss pop"><span>⏰ Time's up. No guess this time.<small>Click Guess before the time runs out.</small></span><b>0</b></div>`
+      : off===0 ? `<div class="gain bull pop"><span>🎯 Bullseye!<small>${extra||'Exactly right!'}</small></span><b>+${got} ⭐</b></div>${hotNote}`
+      : got ? `<div class="gain win pop"><span>Off by ${off}%. ${off<=3?'Great guess!':'Close!'}<small>${extra}</small></span><b>+${got} ⭐</b></div>${hotNote}`
+      : `<div class="gain miss pop"><span>Off by ${off}%.<small>Points start at 10% or closer.</small></span><b>0</b></div>`;
+  }
+  const last = G.mode==='q' && G.done%ROUND===0;
+  const nextGolden = G.mode==='q' && !last && G.done===GOLDEN;
+  $('qcard').innerHTML = tagsFor(q,i) + head(q) + `<div class="qtext" style="font-size:16.5px">${q.q}</div>
+    <div class="res" style="margin-top:16px"><b id="cnt">0%</b>is the right answer</div>
+    <div class="track"><div class="fill" id="fill"></div>${to?'':`<div class="you" style="left:${Math.min(94,Math.max(6,G.guess))}%">You: ${G.guess}%</div>`}</div>
+    <div class="rangev"><span>0%</span><span>100%</span></div>
+    ${gain}
+    <div class="why">${q.why}</div>
+    <div class="src">Source: ${q.src}</div>
+    ${G.mode!=='q' ? '' : q.offer
+      ? `<button class="offer" id="offer"><span class="oic">${q.offer.e}</span><span class="otx"><b>${q.offer.t}</b><small>${q.offer.s}</small><em>Sponsored · ${q.offer.by}</em></span><span class="chev">›</span></button>`
+      : '<div class="adslot">Small banner ad</div>'}
+    <button class="cta${G.mode==='dollar'?' gold':''}" id="nextBtn">${G.mode==='dollar'?'Done':last?'See round results':nextGolden?'Next: the golden question 🌟':'Next question'}</button>`;
+  topBar();
+  if (G.mode==='dollar'){ const p=$('ppill'); p.textContent='💎'; p.classList.remove('low'); }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const f=$('fill'); if (f) f.style.width=q.real+'%'; }));
+  countUp($('cnt'), q.real);
+  if ((off===0 && G.mode==='q') || (G.mode==='dollar' && off<=1)) confetti();
+  if ($('offer')) $('offer').onclick = () => toast('Opens the partner\'s page (affiliate offer)');
+  $('nextBtn').onclick = () => {
+    if (G.mode==='dollar'){ renderMain(); go('s-main'); return; }
+    if (last) summary(); else { newQ(); $('s-q').scrollTop=0; }
+  };
+  $('s-q').scrollTop=0;
+}
+function countUp(el,to){ const t0=performance.now(); (function step(t){ const k=Math.max(0,Math.min(1,(t-t0)/1000)); el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+'%'; if(k<1) requestAnimationFrame(step); })(t0); }
+
+// ---------- round summary ----------
+function summary(){
+  const close = G.offs.filter(o=>o<=3).length, hot = close >= 3;
+  const before = wallet();
+  if (hot) S.pts += HOT;
+  const total = G.round.reduce((a,b)=>a+b,0) + (hot?HOT:0);
+  const scored = G.round.filter(p=>p>0).length;
+  const country = roundCountry(Math.floor((G.done-1)/ROUND));
+  $('sEmo').innerHTML = `<span class="emo flag">${flagImg(country)}</span>`;
+  $('sTitle').textContent = country + ' done!';
+  $('sTot').textContent = '+' + fmt(total) + ' ⭐';
+  $('sSub').textContent = scored === ROUND ? 'All 5 guesses scored. Great round!' : scored ? `${scored} of ${ROUND} guesses scored points` : 'No points this time. The next country is a new chance!';
+  // what happened in this round, question by question
+  $('sRecap').innerHTML = (G.recs||[]).map(r=>`<div class="rec"><span class="t">${r.t}${r.gold?'<span class="gtag">×2</span>':''}<small>${r.guess===null?'Time ran out':'You: '+r.guess+'%'} · Answer: ${r.real}%</small></span><span class="p${r.got?'':' z'}">${r.got?'+'+r.got:'0'}</span></div>`).join('')
+    + (hot ? `<div class="bonusrow">🔥 Hot round: ${close} guesses within 3%<b>+${HOT}</b></div>` : '');
+
+  // bonus round every 3,000 points (calm card, no confetti: confetti only for a bullseye and for real money)
+  let giftHTML = '';
+  const w = wallet();
+  const startPct = seg(before).pct;
+  let crossed = false;
+  while (S.pts >= S.nextBonus){ S.nextBonus += BONUS_EVERY; S.bonusRounds++; crossed = true; }
+  if (crossed) giftHTML = `<div class="giftwin pop"><span class="emo">▶️</span><span><b>You unlocked a free bonus round!</b><small>Another ${fmt(BONUS_EVERY)} ⭐ collected. Play it whenever you want.</small></span></div>`;
+
+  // active day: the 3rd round today counts it once → streak, level progress, maybe Loyal
+  let becameLoyal = false;
+  if (!S.todayCounted && Math.floor(G.done/ROUND) >= 3){
+    S.todayCounted = true; S.streak++; S.activeTotal++;
+    S.active28 = Math.min(28, S.active28+1);
+    if (S.level==='new'){ S.newDays++; if (S.newDays >= 7) S.level = 'regular'; }
+    else if (S.level==='regular'){
+      if (S.wasLoyal) S.comeback++;
+      if ((S.wasLoyal && S.comeback >= COMEBACK_NEED) || (!S.wasLoyal && S.active28 >= LOYAL_NEED)){ S.level='loyal'; S.loyal=true; S.wasLoyal=false; becameLoyal = true; }
+    } else if (S.warn){ S.warn = false; }
+    giftHTML += `<div class="daywin pop">✓ <b>Active day!</b> 🔥 ${S.streak} days in a row</div>`;
+  }
+  $('sGift').innerHTML = giftHTML;
+  // the bar starts where the player was and fills up to now (a new bonus round starts a new, empty bar)
+  $('sWallet').innerHTML = walletHTML(w, crossed ? 0 : startPct, 'sFill');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ if ($('sFill')) $('sFill').style.width = seg(S.pts).pct+'%'; }));
+  if (becameLoyal) setTimeout(()=>{
+    sheet(`<div class="bigemo">🔥</div><h3>You're Loyal now!</h3>
+      <p>${LOYAL_NEED} active days in the last 4 weeks. That unlocks:</p>
+      <div class="unl"><div>💰 <b>Cash-out</b> once a month, from $${PAYOUT}</div><div>▶️ <b>+4 rounds</b> a day</div><div>💡 <b>Free hints</b></div><div>🌍 <b>A new country</b> every Loyal month</div></div>
+      <p style="font-size:13px">Stay Loyal by playing about 4 days a week.</p>
+      <button class="cta" id="shOk">Nice!</button>`);
+    $('shOk').onclick = closeSheet; confetti();
+  }, 700);
+
+  // "Up next": show the next country and its fun line, so the player wants to go on
+  const rDone = Math.floor(G.done/ROUND), open = freeRounds()+G.adRounds+(S.bonusRoundsUsed||0);
+  const n = $('sNext'), nc = $('sNextCard'), nc2 = roundCountry(rDone);
+  const nextRow = `<span class="emo flag">${flagImg(nc2)}</span><div><h3>${nc2}</h3><div class="meta">5 questions about life in ${nc2} · 1 min</div></div>`;
+  nc.style.display = '';
+  if (rDone < open){ $('sNextLbl').textContent='Up next'; $('sNextRow').innerHTML=nextRow; n.className='cta'; n.textContent='Play ' + nc2; n.onclick = startRound; }
+  else if (S.bonusRounds>0){ $('sNextLbl').textContent='Your bonus round'; $('sNextRow').innerHTML=nextRow; n.className='cta'; n.textContent='Play your bonus round'; n.onclick = () => { S.bonusRounds--; S.bonusRoundsUsed=(S.bonusRoundsUsed||0)+1; startRound(); }; }
+  else if (rDone < maxRounds()){ $('sNextLbl').textContent='Free rounds done · one more?'; $('sNextRow').innerHTML=nextRow; n.className='cta ghost'; n.textContent='▶ Play ' + nc2 + ' · watch a short ad'; n.onclick = () => playAd(()=>{ G.adRounds++; startRound(); }); }
+  else { $('sNextLbl').textContent='Done for today'; $('sNextRow').innerHTML='<span class="emo flag">🌙</span><div><h3>See you tomorrow!</h3><div class="meta">New countries every day. Come back to keep your week going.</div></div>'; n.style.display='none'; }
+  if (rDone < maxRounds() || S.bonusRounds>0) n.style.display='';
+  $('sHome').onclick = () => { renderMain(); go('s-main'); };
+  go('s-sum');
+}
+
+// ---------- cash out ----------
+let coM = 'PayPal', coFirst = false;
+const coAmount = () => coFirst ? FIRST : wallet();
+function openCashOut(first){
+  coFirst = first;
+  $('coAmt').textContent = usd(coAmount());
+  $('coGo').textContent = `Send ${usd(coAmount())} to ${coM}`;
+  go('s-co');
+}
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+  document.querySelectorAll('.opt').forEach(x=>x.classList.remove('on')); o.classList.add('on');
+  coM = o.dataset.m; $('coGo').textContent = `Send ${usd(coAmount())} to ${coM}`;
+});
+$('coBack').onclick = () => { renderMain(); go('s-main'); };
+$('coGo').onclick = () => {
+  $('doneT').textContent = `${usd(coAmount())} is on its way to ${coM}!`;
+  if (coFirst){
+    $('doneP').textContent = 'Your first cash-out. Arrives within 10 business days. From now on, cash-out is for Loyal players, at $' + PAYOUT + '.';
+    // take exactly $1 from the wallet (cash first, then points)
+    let left = FIRST; const fromCash = Math.min(S.cash, left); S.cash -= fromCash; left -= fromCash;
+    S.pts = Math.max(0, S.pts - Math.round(left/RATE*1000)); S.firstDone = true;
+    S.nextBonus = (Math.floor(S.pts/BONUS_EVERY)+1)*BONUS_EVERY;
+  } else {
+    $('doneP').textContent = 'Arrives within 10 business days. Your next cash-out is in ' + CASH_EVERY + ' days. Keep playing, your wallet keeps growing!';
+    S.cash = 0; S.pts = 0; S.nextBonus = BONUS_EVERY; S.cashWait = CASH_EVERY;
+  }
+  go('s-coDone'); confetti();
+};
+$('doneBack').onclick = () => { renderMain(); go('s-main'); };
+// demo helper is hidden; press D (not while typing) to show or hide it
+document.addEventListener('keydown', e => {
+  if ((e.key==='d'||e.key==='D') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    const b=$('demoBar'); b.style.display = b.style.display==='none' ? '' : 'none';
+  }
+});
+
+// ---------- sheet (mission reward) ----------
+let sheetOff = null;   // what tapping outside the popup does (second chance: show the answer)
+function sheet(html, onOutside){ $('sheetBody').innerHTML = html; sheetOff = onOutside || null; $('shade').classList.add('on'); $('sheet').classList.add('on'); }
+function closeSheet(){ $('shade').classList.remove('on'); $('sheet').classList.remove('on'); }
+$('shade').onclick = () => { const f = sheetOff; sheetOff = null; if (f) f(); else closeSheet(); };
+
+// ---------- confetti ----------
+function confetti(){
+  const box=$('confetti'), cols=['#f2603f','#f5b73b','#2fa37a','#2364ad','#ffd9cc'];
+  for (let i=0;i<45;i++){ const c=document.createElement('i'); c.style.left=Math.random()*100+'%'; c.style.background=cols[i%cols.length]; c.style.animationDuration=(1.6+Math.random()*1.5)+'s'; c.style.animationDelay=Math.random()*.4+'s'; box.appendChild(c); setTimeout(()=>c.remove(),3800); }
+}
+
+// ---------- demo buttons ----------
+$('dGift').onclick = () => { S.pts = S.nextBonus - 120; renderMain(); toast('Almost at the next bonus round. Play one round!'); };
+$('dCash').onclick = () => { S.cash=0; S.pts = Math.ceil(5.06/RATE*1000); S.nextBonus=(Math.floor(S.pts/BONUS_EVERY)+1)*BONUS_EVERY; S.level='loyal'; S.loyal=true; S.warn=false; S.wasLoyal=false; S.firstDone=true; S.active28=18; S.cashWait=0; renderMain(); $('s-main').scrollTop=0; toast('🔥 Loyal player with $5 in the wallet'); };
+// level demo: New → Regular → Loyal → Loyal at risk → back after a break → New …
+const LEVELS = ['new','regular','loyal','warn','comeback'];
+let lvlIdx = 1;
+function setLevel(k){
+  S.warn=false; S.wasLoyal=false;
+  if (k==='new'){ S.level='new'; S.newDays=4; S.activeTotal=4; S.active28=4; S.streak=4; S.pts=2600; S.cash=0; S.firstDone=false; }
+  if (k==='regular'){ const keep=S.pts; reset(); S.pts=keep; }
+  if (k==='loyal'){ S.level='loyal'; S.active28=18; S.activeTotal=Math.max(S.activeTotal,18); }
+  if (k==='warn'){ S.level='loyal'; S.warn=true; S.active28=14; S.streak=0; }
+  if (k==='comeback'){ S.level='regular'; S.wasLoyal=true; S.comeback=3; S.active28=3; S.streak=3; S.firstDone=true; }
+  S.loyal = S.level==='loyal';
+  S.nextBonus=(Math.floor(S.pts/BONUS_EVERY)+1)*BONUS_EVERY;
+}
+$('dLoyal').onclick = () => {
+  lvlIdx = (lvlIdx+1) % LEVELS.length; setLevel(LEVELS[lvlIdx]);
+  renderMain(); $('s-main').scrollTop=0;
+  toast({new:'🌱 New player: first 7 active days', regular:'⭐ Regular: 1 more active day to Loyal', loyal:'🔥 Loyal: cash-out unlocked', warn:'⚠️ Loyal, but away a bit: 7 days to catch up', comeback:'👋 Back after a break: 8 active days to be Loyal again'}[LEVELS[lvlIdx]]);
+};
+$('dActive').onclick = () => { lvlIdx = 4; setLevel('comeback'); renderMain(); $('s-main').scrollTop=0; toast('👋 Back after a break: your money waited'); };
+$('dSun').onclick = () => { S.sunday=true; S.dollarDone=false; renderMain(); $('s-main').scrollTop=0; toast("It's Sunday: your question is open"); };
+$('dMission').onclick = () => {
+  if (!S.missionDone){ S.pts += MISSION_PTS; while (S.pts >= S.nextBonus){ S.nextBonus += BONUS_EVERY; S.bonusRounds++; } }
+  S.mission = S.missionGoal; S.missionDone = true; renderMain();
+  sheet(`<div class="bigemo">🎯</div><h3>Mission complete!</h3>
+    <p>You played and noted your spending on 20 days in November. Your bonus:</p>
+    <div class="expline"><span class="emo">⭐</span><span class="mid"><b>+${fmt(MISSION_PTS)} points</b><small>Added to your wallet · ≈ ${usd(MISSION_PTS/1000*RATE)}</small></span></div>
+    <p style="font-size:13px">A new mission starts on January 1.</p>
+    <button class="cta green" id="shOk">Nice!</button>`);
+  $('shOk').onclick = closeSheet; confetti();
+};
+$('dReset').onclick = () => { reset(); renderMain(); go('s-main'); toast('Demo reset'); };
+
+// ---------- inside the closer app: ONE shared state with Home ----------
+// Home shows what the game sends here (wallet, level, cash-out); Home's Play / Sunday question / Cash out start it here.
+// Opened on its own, this file works as before.
+const EMBED = window.parent !== window;
+if (EMBED){
+  document.body.classList.add('embed');
+  const up = m => parent.postMessage(Object.assign({from:'ge'}, m), '*');
+  const state = () => ({level:S.level, money:wallet(), need:Math.max(0, LOYAL_NEED - S.active28), cashWait:S.cashWait,
+    newDays:S.newDays, firstReady:firstReady(), firstDone:!!S.firstDone, canCash:canCash(), dollarDone:S.dollarDone});
+  const post = () => up({t:'state', st:state()});
+  const rm = renderMain; renderMain = function(){ rm(); post(); };
+  const sm = summary;    summary = function(){ sm(); post(); };
+  const rv = reveal;     reveal = function(){ const dollarNow = G.mode==='dollar' && G.phase!=='reveal'; rv(); if (dollarNow) up({t:'dollarDone'}); post(); };
+  // cash-out: the app runs the full flow (PayPal / Airtm → quick check → on its way), then tells us it's paid
+  openCashOut = function(first){ up({t:'cashout', first, amt: first ? FIRST : wallet()}); };
+  function paid(first){
+    if (first){
+      let left = FIRST; const fromCash = Math.min(S.cash, left); S.cash -= fromCash; left -= fromCash;
+      S.pts = Math.max(0, S.pts - Math.round(left/RATE*1000)); S.firstDone = true;
+      S.nextBonus = (Math.floor(S.pts/BONUS_EVERY)+1)*BONUS_EVERY;
+    } else { S.cash = 0; S.pts = 0; S.nextBonus = BONUS_EVERY; S.cashWait = CASH_EVERY; }
+    renderMain(); go('s-main');
+  }
+  // new user (no Ana): New level, 0 points, or the points from the Ghana question on the homepage
+  function setNew(){
+    let home = 0; try { home = Math.max(0, parseInt(localStorage.getItem('goalie_home_pts'),10) || 0); } catch(e){}
+    Object.assign(S, {pts:home, cash:0, bonusRounds:0, bonusRoundsUsed:0, level:'new', loyal:false, newDays:0, activeTotal:0, active28:0,
+      warn:false, wasLoyal:false, comeback:0, firstDone:false, cashWait:0, streak:0, todayCounted:false, mission:0, missionDone:false, notes:0, homePts:home});
+    S.nextBonus = (Math.floor(S.pts/BONUS_EVERY)+1)*BONUS_EVERY;
+  }
+  window.addEventListener('message', e => {
+    const m = e.data || {}; if (m.to !== 'ge') return;
+    if (m.t==='hello') post();
+    if (m.t==='ctx'){ S.sunday = !!m.sunday; S.sundayLocked = !!m.sundayLocked; S.notes = m.notes; S.dollarDone = !!m.dollarDone; if (cur==='s-main') renderMain(); else post(); }
+    if (m.t==='main' && cur!=='s-q'){ closeSheet(); renderMain(); go('s-main'); }
+    if (m.t==='play' && cur!=='s-q'){ closeSheet(); renderMain(); go('s-main'); if ($('play')) startRound(); }
+    if (m.t==='dollar' && S.sunday && !S.dollarDone){ closeSheet(); startDollar(); }
+    if (m.t==='paid') paid(m.first);
+    if (m.t==='newDay'){ stopTimer(); G.done=0; G.adRounds=0; S.bonusRoundsUsed=0; S.todayCounted=false; S.cashWait=Math.max(0,S.cashWait-1); closeSheet(); renderMain(); go('s-main'); }
+    if (m.t==='reset'){ stopTimer(); reset(); if (m.kind==='new') setNew(); lvlIdx = 1; closeSheet(); renderMain(); go('s-main'); }
+    if (m.t==='demo'){ const b=$('demoBar'); b.style.display = m.on ? '' : 'none'; }
+  });
+  // keys P (phone view) and D (demo lines) also work when the game has the focus
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if (e.key==='p' || e.key==='P') up({t:'key', k:'p'});
+    if (e.key==='d' || e.key==='D') up({t:'key', k:'d', on: $('demoBar').style.display !== 'none'});
+  });
+}
+
+renderMain();
+</script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up · closer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23f2603f'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='rgba(255,255,255,.35)' stroke-width='5'/%3E%3Ccircle cx='24' cy='24' r='15' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-dasharray='66 95' transform='rotate(-90 24 24)'/%3E%3Ccircle cx='24' cy='24' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --soft:#f6f7f9; --text:#16181f; --muted:#666c7b; --line:#e7e9ee;
+  --coral:#f2603f; --coral-dark:#dd4e2e; --coral-soft:#fdece7;
+  --green:#2a9d74; --green-dark:#1d7556; --green-soft:#e7f5ee;
+  --gold:#a06f00; --gold-line:#ecd28c; --gold-soft:#fdf4de;
+  --shadow:0 1px 2px rgba(20,24,40,.04),0 10px 30px rgba(20,24,40,.07);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--soft);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.025em;font-weight:800;margin:0}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+
+/* screens */
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.on{display:flex}
+
+/* top anchor ad (form only) */
+.anchor-ad{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:center;padding:6px 12px}
+.anchor-ad .slot{width:728px;max-width:100%;height:90px;border:1px dashed #d4d8de;border-radius:8px;display:grid;place-items:center;color:#a2a7b2;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+
+/* logo */
+.logo{display:inline-flex;align-items:center;font-weight:800;font-size:25px;text-decoration:none;letter-spacing:-.035em;line-height:1;color:var(--text)}
+.logo-o{width:.84em;height:.84em;margin:.06em .03em 0;flex:none;display:block}
+.topbar{display:flex;justify-content:center;padding:28px 20px 0}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:0;transition:background .15s,transform .15s,border-color .15s;white-space:nowrap}
+.btn-main{background:var(--coral);color:#fff}
+.btn-main:hover{background:var(--coral-dark)}
+.btn-main:active{transform:scale(.98)}
+.btn-line{border:1.5px solid var(--line);background:#fff;color:var(--text)}
+.btn-line:hover{border-color:var(--text)}
+.btn-full{width:100%}
+
+/* form card */
+.wrap{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:28px 20px 48px}
+.card{background:#fff;border-radius:24px;box-shadow:var(--shadow);width:100%;max-width:440px;padding:36px 36px 30px}
+.card .logo{display:flex;justify-content:center;margin-bottom:22px}
+.card h1{text-align:center;font-size:26px}
+.card .sub{text-align:center;color:var(--muted);font-size:15px;margin:8px 0 22px}
+.pts{display:flex;gap:10px;align-items:center;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:14px;padding:11px 14px;font-size:14px;font-weight:600;color:#5c4300;margin-bottom:20px}
+.pts b{font-weight:800;color:var(--gold);white-space:nowrap}
+.pts .star{font-size:20px;line-height:1}
+.g-ic{width:20px;height:20px;flex:none}
+.or{display:flex;align-items:center;gap:12px;color:#9aa0ac;font-size:13px;font-weight:600;margin:18px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+.field{position:relative;margin-bottom:14px}
+.field input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;color:var(--text);outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--text)}
+.field.bad input{border-color:var(--coral)}
+.field .err{display:none;color:var(--coral-dark);font-size:13px;font-weight:600;margin-top:5px}
+.field.bad .err{display:block}
+.field .show{position:absolute;right:10px;top:31px;height:36px;padding:0 8px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:700}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.field.bad .hint{display:none}
+.legal{font-size:12.5px;color:var(--muted);text-align:center;margin-top:14px}
+.legal a{text-underline-offset:2px}
+.switch{text-align:center;font-size:15px;color:var(--muted);margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.switch a{font-weight:700;color:var(--text);text-underline-offset:3px;cursor:pointer}
+
+/* welcome */
+.w-wrap{flex:1;width:100%;max-width:880px;margin:0 auto;padding:22px 24px 56px}
+.w-head{text-align:center;margin:14px 0 26px}
+.w-head h1{font-size:40px;margin-bottom:8px}
+.w-head .lead{font-size:18px;color:var(--muted)}
+.w-head .pts{display:inline-flex;margin:18px 0 0}
+.box{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:26px 30px 28px;margin-bottom:16px}
+.box-t{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:20px}
+/* how closer works: spending -> goal <- game */
+.flow{display:grid;grid-template-columns:1fr 92px 1.05fr 92px 1fr;align-items:center}
+.part{text-align:center;padding:0 4px}
+.part .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;margin:0 auto 10px}
+.part.sp .ic{background:var(--coral-soft)}
+.part.gm .ic{background:var(--gold-soft)}
+.part b{display:block;font-size:16px;margin-bottom:3px}
+.part span{display:block;font-size:14px;color:var(--muted)}
+.arrow{text-align:center;color:#9aa0ac}
+.arrow i{display:block;font-style:normal;font-size:26px;line-height:1;font-weight:700}
+.arrow small{display:block;font-size:12px;font-weight:700;margin-top:4px;line-height:1.25}
+.arrow.a1 small{color:var(--coral-dark)}
+.arrow.a2 small{color:var(--gold)}
+.goal{text-align:center}
+.ring{width:112px;height:112px;margin:0 auto 10px;display:block}
+.ring .fill{transition:stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1) .25s}
+.goal b{display:block;font-size:17px;margin-bottom:3px}
+.goal span{display:block;font-size:14px;color:var(--muted)}
+/* your first weeks */
+.weeks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wk{background:var(--soft);border-radius:16px;padding:14px 16px}
+.wk .when{font-size:12.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.wk b{display:block;font-size:16px}
+.wk span{display:block;font-size:14px;color:var(--muted)}
+.wk.w1 b{color:var(--green-dark)}
+.wk.w2 b{color:var(--gold)}
+.wk.w3 b{color:var(--coral-dark)}
+.note{text-align:center;font-size:13.5px;color:var(--muted);margin-top:14px}
+.note b{color:var(--text)}
+/* bottom: email + go */
+.w-end{text-align:center;margin-top:24px}
+.mailrow{display:inline-flex;gap:10px;align-items:flex-start;text-align:left;font-size:14px;color:var(--muted);margin-bottom:18px;max-width:560px}
+.mailrow b{color:var(--text);font-weight:700}
+.mailrow a{font-weight:700;color:var(--text);text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.mailrow a.demo-link{color:var(--coral-dark)}
+#goApp1{min-width:260px}
+/* demo email popup */
+.mail-ov{position:fixed;inset:0;z-index:70;background:rgba(22,24,31,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.mail-ov.on{display:flex}
+.mail{background:#fff;border-radius:18px;box-shadow:0 30px 80px -20px rgba(20,24,40,.45);width:100%;max-width:460px;overflow:hidden}
+.mail-h{background:var(--soft);border-bottom:1px solid var(--line);padding:12px 16px;font-size:13px;color:var(--muted);position:relative}
+.mail-h div{padding:1px 0}
+.mail-h b{color:var(--text)}
+.mail-x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:#fff;font-size:16px;color:var(--muted)}
+.mail-b{padding:26px 28px 28px;text-align:center}
+.mail-b .logo{display:flex;justify-content:center;margin-bottom:16px}
+.mail-b h2{font-size:21px;margin:0 0 6px;letter-spacing:-.02em}
+.mail-b p{font-size:15px;color:var(--muted);margin-bottom:20px}
+.mail-b small{display:block;font-size:12px;color:#9aa0ac;margin-top:14px}
+.ad{margin:48px auto 0;max-width:728px;height:90px;border:1px dashed #d4d8de;border-radius:12px;display:grid;place-items:center;color:#a2a7b2;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#fff}
+
+/* confirmed */
+.c-card{text-align:center}
+.check{width:72px;height:72px;border-radius:50%;background:var(--green-soft);display:grid;place-items:center;margin:0 auto 18px}
+.check svg{width:36px;height:36px}
+.c-card .sub b{color:var(--text)}
+.first{background:var(--soft);border-radius:16px;padding:16px 18px;text-align:left;margin:4px 0 22px}
+.first .t{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.first .row{display:flex;gap:12px;align-items:center;padding:6px 0;font-size:15px}
+.first .row .m{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.first .done .m{background:var(--green);color:#fff}
+.first .todo .m{border:2px solid #cfd3da}
+.first .row small{display:block;color:var(--muted);font-size:13px}
+.first .done b{color:var(--green-dark)}
+.c-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 20px 48px}
+.c-wrap .ad{width:100%}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* demo bar (key D) */
+.demo{position:fixed;right:14px;bottom:14px;z-index:50;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px;display:none;flex-direction:column;gap:6px;font-size:13px;width:230px}
+.demo.on{display:flex}
+.demo .dt{font-weight:800;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:2px 4px}
+.demo button{background:var(--soft);border:0;border-radius:8px;padding:8px 10px;text-align:left;font-weight:600;font-size:13px}
+.demo button:hover{background:#eceef2}
+
+@media (max-width:720px){
+  .w-head h1{font-size:32px}
+  .box{padding:22px 20px 24px}
+  .w-head{margin:6px 0 18px}
+  .w-head .pts{margin-top:14px}
+  .box-t{margin-bottom:14px}
+  /* phone: each part = one row (icon left, text right) */
+  .flow{grid-template-columns:1fr;gap:0}
+  .part,.goal{display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-items:center;text-align:left;padding:0}
+  .part .ic,.goal .ring{grid-row:1 / span 2;margin:0}
+  .part .ic{width:48px;height:48px;font-size:22px;justify-self:center}
+  .goal .ring{width:52px;height:52px}
+  .part b,.goal b{font-size:15.5px;margin:0;align-self:end}
+  .part span,.goal span{font-size:13.5px;align-self:start}
+  .arrow{display:flex;align-items:center;gap:10px;padding:5px 0 5px 16px}
+  .arrow i{font-size:20px;transform:rotate(90deg)} /* → becomes ↓, ← becomes ↑ */
+  .arrow small{margin:0}
+  .weeks{grid-template-columns:1fr;gap:8px}
+  .wk{padding:10px 14px}
+  .wk .when{margin-bottom:2px}
+  .w-end{margin-top:18px}
+}
+@media (max-width:520px){
+  .anchor-ad .slot{width:320px;height:50px}
+  .card{padding:28px 22px 24px;border-radius:20px}
+  .wrap{padding:18px 14px 40px}
+  .w-wrap{padding:22px 16px 44px}
+  .ad{height:60px}
+  #goApp1{width:100%;min-width:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 1 · SIGN-UP FORM ============ -->
+<section class="screen" id="sForm">
+  <div class="anchor-ad" aria-label="Advertisement"><div class="slot">Advertisement</div></div>
+  <div class="wrap">
+    <div class="card">
+      <a class="logo" href="index.html" aria-label="Closer home">cl<svg class="logo-o" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#e7e9ee" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="#2a9d74" stroke-width="6" stroke-linecap="round" stroke-dasharray="88 126" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="8.5" fill="#f2603f"/></svg>ser</a>
+
+      <div id="modeSignup">
+        <h1>Create your free account</h1>
+        <p class="sub">Track your spending, save for a goal, play a daily game.</p>
+        <div class="pts" id="ptsForm" hidden><span class="star">⭐</span><span><b>120 points</b> from your Ghana guess. Sign up to keep them.</span></div>
+      </div>
+      <div id="modeLogin" hidden>
+        <h1>Welcome back</h1>
+        <p class="sub">Log in to see your goal and your wallet.</p>
+      </div>
+
+      <button class="btn btn-line btn-full" id="gBtn" type="button">
+        <svg class="g-ic" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="or">or</div>
+
+      <form id="form" novalidate>
+        <div class="field" id="fEmail">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+          <div class="err">Please enter a valid email.</div>
+        </div>
+        <div class="field" id="fPass">
+          <label for="pass">Password</label>
+          <input id="pass" type="password" autocomplete="new-password">
+          <button class="show" type="button" id="showPass">Show</button>
+          <div class="hint" id="passHint">At least 8 characters.</div>
+          <div class="err">Use at least 8 characters.</div>
+        </div>
+        <button class="btn btn-main btn-full" type="submit" id="submitBtn">Create account</button>
+      </form>
+
+      <p class="legal" id="legal">By creating an account, you agree to our <a href="#" onclick="return false">Terms</a> and <a href="#" onclick="return false">Privacy Policy</a>.</p>
+
+      <p class="switch" id="switchSignup">Already have an account? <a id="toLogin">Log in</a></p>
+      <p class="switch" id="switchLogin" hidden>New to closer? <a id="toSignup">Create an account</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 · WELCOME PAGE ============ -->
+<section class="screen" id="sWelcome">
+  <div class="topbar"><a class="logo" href="index.html" aria-label="Closer home">cl<svg class="logo-o" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#e7e9ee" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="#2a9d74" stroke-width="6" stroke-linecap="round" stroke-dasharray="88 126" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="8.5" fill="#f2603f"/></svg>ser</a></div>
+  <div class="w-wrap">
+    <div class="w-head">
+      <h1 id="wTitle">Welcome to closer!</h1>
+      <p class="lead">Everything here moves you toward one goal.</p>
+      <div class="pts" id="ptsWelcome" hidden><span class="star">⭐</span><span><b>120 points saved</b> from your Ghana guess. They're in your wallet.</span></div>
+    </div>
+
+    <div class="box">
+      <div class="box-t">How closer works</div>
+      <div class="flow">
+        <div class="part sp"><span class="ic">🧾</span><b>Note what you spend</b><span>See where your money goes and where you can save.</span></div>
+        <div class="arrow a1"><i>→</i><small>what you save</small></div>
+        <div class="goal">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#e7e9ee" stroke-width="12"/>
+            <circle class="fill" id="ringFill" cx="60" cy="60" r="50" fill="none" stroke="#2a9d74" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="15" fill="#f2603f"/>
+          </svg>
+          <b>Your goal</b><span>Something you really want. It fills up as money comes in.</span>
+        </div>
+        <div class="arrow a2"><i>←</i><small>points as money</small></div>
+        <div class="part gm"><span class="ic">🌍</span><b>Play a daily game</b><span>Guess about the world. Your points turn into money.</span></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-t">Your first weeks</div>
+      <div class="weeks">
+        <div class="wk w1"><div class="when">🌱 Today</div><b>You're New</b><span>Set your goal and play your 3 free rounds.</span></div>
+        <div class="wk w2"><div class="when">⭐ After 7 active days</div><b>You're Regular</b><span>Guess close, collect enough points, cash out your first $1.</span></div>
+        <div class="wk w3"><div class="when">🔥 16 active days in 4 weeks</div><b>You're Loyal</b><span>Cash out from $5, to PayPal or Airtm.</span></div>
+      </div>
+      <p class="note">📅 <b>Active day</b> = a day you play 3 rounds</p>
+    </div>
+
+    <div class="w-end">
+      <div class="mailrow" id="mailRow"><span>📩</span><span>We sent a link to <b id="wEmail">you@mail.com</b>. Confirm it to cash out later. <a id="resend">Resend</a><br><a id="openMail" class="demo-link">Open the email (demo)</a></span></div>
+      <div><button class="btn btn-main" id="goApp1" type="button">Go to the app</button></div>
+    </div>
+    <div class="ad" aria-label="Advertisement">Advertisement</div>
+  </div>
+</section>
+
+<!-- ============ 3 · EMAIL CONFIRMED PAGE ============ -->
+<section class="screen" id="sConfirmed">
+  <div class="topbar"><a class="logo" href="index.html" aria-label="Closer home">cl<svg class="logo-o" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#e7e9ee" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="#2a9d74" stroke-width="6" stroke-linecap="round" stroke-dasharray="88 126" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="8.5" fill="#f2603f"/></svg>ser</a></div>
+  <div class="c-wrap">
+    <div class="card c-card">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#2a9d74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1>Email confirmed</h1>
+      <p class="sub">Thanks, <b id="cEmail">you@mail.com</b> is confirmed.</p>
+      <div class="first">
+        <div class="t">Your first $1</div>
+        <div class="row done"><span class="m">✓</span><div><b>Email confirmed</b></div></div>
+        <div class="row todo"><span class="m"></span><div>7 active days<small>An active day is a day you play your 3 free rounds. Any 7 days, they don't need to be in a row.</small></div></div>
+        <div class="row todo"><span class="m"></span><div>Enough points for $1<small>The closer you guess to the right answer, the faster you get there.</small></div></div>
+      </div>
+      <button class="btn btn-main btn-full" id="goApp2" type="button">Go to the app</button>
+    </div>
+    <div class="ad" aria-label="Advertisement">Advertisement</div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<!-- demo: the confirmation email, shown as a popup -->
+<div class="mail-ov" id="mailOv" role="dialog" aria-modal="true" aria-label="Email">
+  <div class="mail">
+    <div class="mail-h">
+      <div>From: <b>closer</b></div>
+      <div>To: <b id="mTo">you@mail.com</b></div>
+      <div>Subject: <b>Confirm your email</b></div>
+      <button class="mail-x" id="mailX" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="mail-b">
+      <span class="logo">cl<svg class="logo-o" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#e7e9ee" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="#2a9d74" stroke-width="6" stroke-linecap="round" stroke-dasharray="88 126" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="8.5" fill="#f2603f"/></svg>ser</span>
+      <h2>One tap to confirm</h2>
+      <p>Confirm your email so you can cash out later. You'll need it to cash out your first $1.</p>
+      <button class="btn btn-main btn-full" id="mailConfirm" type="button">Confirm email</button>
+      <small>Didn't sign up? You can ignore this email.</small>
+    </div>
+  </div>
+</div>
+
+<!-- demo bar: key D -->
+<div class="demo" id="demo">
+  <div class="dt">Demo · key D</div>
+  <button data-go="form-won">Form · guessed Ghana (120 ⭐)</button>
+  <button data-go="form">Form · no points</button>
+  <button data-go="welcome-email">Welcome · signed up with email</button>
+  <button data-go="welcome-google">Welcome · signed up with Google</button>
+  <button data-go="confirmed">Email confirmed page</button>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var store = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+  /* same key the homepage uses for the Ghana question */
+  var PTS_KEY = 'goalie_home_pts';
+  var hasPts = function(){ return Number(store.get(PTS_KEY) || 0) > 0; };
+
+  /* new user, not Ana (Ana = "See a demo account" on the homepage) */
+  var DEMO_EMAIL = 'you@mail.com';
+  var state = { email:DEMO_EMAIL, via:'email' };
+
+  function show(id){
+    ['sForm','sWelcome','sConfirmed'].forEach(function(s){ $(s).classList.toggle('on', s === id); });
+    window.scrollTo(0,0);
+  }
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  }
+
+  function renderForm(){
+    $('ptsForm').hidden = !hasPts();
+  }
+  function renderWelcome(){
+    var google = state.via === 'google';
+    $('ptsWelcome').hidden = !hasPts();
+    $('mailRow').hidden = google;          /* Google = email already confirmed */
+    $('wEmail').textContent = state.email;
+    $('mTo').textContent = state.email;
+    /* goal ring fills a little, as a hint of what's coming */
+    var f = $('ringFill'); f.style.transition = 'none'; f.style.strokeDashoffset = '314.2';
+    void f.getBoundingClientRect(); f.style.transition = '';
+    requestAnimationFrame(function(){ f.style.strokeDashoffset = '210'; });
+  }
+  function openMail(){ $('mailOv').classList.add('on'); }
+  function closeMail(){ $('mailOv').classList.remove('on'); }
+  function renderConfirmed(){ $('cEmail').textContent = state.email; }
+
+  /* sign up / log in switch */
+  var loginMode = false;
+  function setMode(login){
+    loginMode = login;
+    $('modeSignup').hidden = login; $('modeLogin').hidden = !login;
+    $('switchSignup').hidden = login; $('switchLogin').hidden = !login;
+    $('legal').hidden = login;
+    $('submitBtn').textContent = login ? 'Log in' : 'Create account';
+    $('passHint').hidden = login;
+    $('pass').setAttribute('autocomplete', login ? 'current-password' : 'new-password');
+    $('fEmail').classList.remove('bad'); $('fPass').classList.remove('bad');
+  }
+  $('toLogin').onclick = function(){ setMode(true); };
+  $('toSignup').onclick = function(){ setMode(false); };
+
+  $('showPass').onclick = function(){
+    var p = $('pass'), vis = p.type === 'password';
+    p.type = vis ? 'text' : 'password'; this.textContent = vis ? 'Hide' : 'Show';
+  };
+
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var em = $('email').value.trim(), pw = $('pass').value;
+    var okE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em), okP = pw.length >= 8;
+    $('fEmail').classList.toggle('bad', !okE);
+    $('fPass').classList.toggle('bad', !okP);
+    if(!okE || !okP) return;
+    if(loginMode){ toast('Logged in. Opens Home in the app.'); return; }
+    state = { email: em, via:'email' };
+    renderWelcome(); show('sWelcome');
+  });
+  ['email','pass'].forEach(function(id){
+    $(id).addEventListener('input', function(){ this.parentNode.classList.remove('bad'); });
+  });
+
+  $('gBtn').onclick = function(){
+    if(loginMode){ toast('Logged in with Google. Opens Home in the app.'); return; }
+    state = { email:DEMO_EMAIL, via:'google' };
+    renderWelcome(); show('sWelcome');
+  };
+
+  $('resend').onclick = function(){ toast('Sent again. Check your inbox.'); };
+  $('openMail').onclick = openMail;
+  $('mailX').onclick = closeMail;
+  $('mailOv').addEventListener('click', function(e){ if(e.target === this) closeMail(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMail(); });
+  $('mailConfirm').onclick = function(){ closeMail(); renderConfirmed(); show('sConfirmed'); };
+  /* the app of a NEW user (empty state) */
+  $('goApp1').onclick = $('goApp2').onclick = function(){ location.href = 'app.html?new'; };
+
+  /* demo bar */
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    if(e.key === 'd' || e.key === 'D') $('demo').classList.toggle('on');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.demo button'), function(b){
+    b.onclick = function(){
+      var g = b.getAttribute('data-go');
+      if(g === 'form-won'){ store.set(PTS_KEY,'120'); setMode(false); renderForm(); show('sForm'); }
+      if(g === 'form'){ store.set(PTS_KEY,'0'); setMode(false); renderForm(); show('sForm'); }
+      if(g === 'welcome-email'){ state = { email:DEMO_EMAIL, via:'email' }; renderWelcome(); show('sWelcome'); }
+      if(g === 'welcome-google'){ state = { email:DEMO_EMAIL, via:'google' }; renderWelcome(); show('sWelcome'); }
+      if(g === 'confirmed'){ state.email = state.email || DEMO_EMAIL; renderConfirmed(); show('sConfirmed'); }
+    };
+  });
+
+  /* start: #welcome / #confirmed open those pages directly */
+  renderForm();
+  var h = location.hash;
+  if(h === '#welcome'){ renderWelcome(); show('sWelcome'); }
+  else if(h === '#confirmed'){ renderConfirmed(); show('sConfirmed'); }
+  else show('sForm');
+})();
+</script>
+</body>
+</html>
