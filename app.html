@@ -1125,7 +1125,7 @@ let S;
 function freshState(kind){
   // cash-out: saved = {m:'paypal'|'airtm', to:email} after the first cash-out; phoneOk = phone checked once; coHist = list of cash-outs
   // ge = Guess & Earn: Ana in the USA, 1,000 ⭐ = $0.70; Regular, 1 more active day to Loyal;
-  // 11,200 ⭐ ≈ $7.84 waiting (first $1 already cashed out). Cash-out only for Loyal, at most once in 30 days.
+  // 8,200 ⭐ ≈ $5.74 waiting (first $1 already cashed out). Cash-out only for Loyal, at most once in 30 days.
   // profile: name (new user: none yet, the sign-up doesn't ask), email from sign-up, country only for Ana (the sign-up doesn't ask it)
   if (kind === 'new') return {kind, name:'', email:'you@mail.com', country:null, day:4, e:[],last:{}, past:[null], goal:null, tip:false, wallet:0, points:0, firstPaid:false, dollarDone:false, saved:null, phoneOk:false, coHist:[],
     ge:{money:0, level:'new', newDays:0, need:0, cashWait:0, firstDone:false}};
@@ -1137,8 +1137,8 @@ function freshState(kind){
     // first $1 was cashed out to PayPal in week 1 (Fri, Nov 6, her 7th active day): address saved and phone already checked then,
     // so her Loyal cash-out goes straight: Send to PayPal → on its way. The quick check is only for a player's very first cash-out.
     tip:true, wallet:0.60, points:640, firstPaid:true, dollarDone:false, saved:{m:'paypal', to:'ana.k@mail.com'}, phoneOk:true, coHist:[{amt:1, m:'paypal', date:'First cash-out · from 1,429 ⭐ · Fri, Nov 6', paid:true}],
-    // ge = what the game last sent; these are its starting numbers (11,200 ⭐ ≈ $7.84)
-    ge:{money:7.84, level:'regular', newDays:7, need:1, cashWait:0, firstDone:true}};
+    // ge = what the game last sent; these are its starting numbers (8,200 ⭐ ≈ $5.74)
+    ge:{money:5.74, level:'regular', newDays:7, need:1, cashWait:0, firstDone:true}};
 }
 const GE_RATE = 0.70, GE_PAYOUT = 5;                     // $ per 1,000 ⭐ in the USA · cash-out from $5
 const geMoney = () => S.ge.money || 0;
