@@ -184,6 +184,9 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid rgba(242
 .ladder{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;margin-top:56px}
 .lvl{background:#fff;border-radius:24px;padding:28px 26px;box-shadow:var(--shadow);height:100%;border:1.5px solid transparent;display:flex;flex-direction:column}
 .lvl .em{font-size:34px;line-height:1;margin-bottom:16px}
+.lvl .lhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-height:46px}
+.lvl .lhead .em{margin-bottom:0}
+.lvl .lhead .name{margin-bottom:0;font-size:15px}
 .lvl .name{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
 .lvl .name .how{font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);font-size:14px}
 .lvl h3{font-size:21px;margin-bottom:8px}
@@ -468,8 +471,7 @@ footer{padding:40px 0 52px;font-size:14px;color:var(--muted)}
 
     <div class="ladder rise">
       <div class="lvl">
-        <div class="em">🌱</div>
-        <div class="name">New <span class="how">· where everyone starts</span></div>
+        <div class="lhead"><div class="em">🌱</div><div class="name">New <span class="how">· where everyone starts</span></div></div>
         <h3>Start collecting points</h3>
         <p>Each round is 5 quick questions about life in another country. Your wallet shows what your points are worth in money.</p>
         <ul class="perks" style="--pc:#b9bec9"><li>3 free rounds a day</li><li>Hints &amp; a second chance <span>(with a short ad)</span></li></ul>
@@ -478,20 +480,18 @@ footer{padding:40px 0 52px;font-size:14px;color:var(--muted)}
       </div>
       <div class="gate" aria-hidden="true"><span class="gate-arrow">›</span></div>
       <div class="lvl reg">
-        <div class="em">⭐</div>
-        <div class="name">Regular <span class="how">· after 7 active days</span></div>
-        <h3>Cash out your first&nbsp;$1</h3>
-        <p>The closer you guess to the right answer, the more points you get. Collect enough points for $1, and it's yours to cash out.</p>
+        <div class="lhead"><div class="em">⭐</div><div class="name">Regular</div></div>
+        <h3>Earn your first&nbsp;$1</h3>
+        <p>Only close guesses earn points, so it takes good guessing. Once your points add up to $1, you can cash it out.</p>
         <ul class="perks"><li class="plus">Everything in New, plus:</li><li>+2 extra rounds a day <span>(with a short ad)</span></li></ul>
         <div class="push"></div>
         <div class="next"><i>➜</i><div>16 active days in 4 weeks and you're Loyal: cash out from $5.</div></div>
       </div>
       <div class="gate" aria-hidden="true"><span class="gate-arrow">›</span></div>
       <div class="lvl loyal">
-        <div class="em">🔥</div>
-        <div class="name">Loyal <span class="how">· 16 active days in the last 4 weeks</span></div>
-        <h3>Cash out from&nbsp;$5</h3>
-        <p>To PayPal or Airtm. Keep playing and your wallet fills up for the next one.</p>
+        <div class="lhead"><div class="em">🔥</div><div class="name">Loyal</div></div>
+        <h3>Unlock cash-out from&nbsp;$5</h3>
+        <p>Once you're Loyal and your points add up to $5, you can cash out to PayPal or Airtm, at most once a month.</p>
         <ul class="perks"><li class="plus">Everything in Regular, plus:</li><li>+4 extra rounds a day <span>(with a short ad)</span></li><li>A new country every Loyal month</li></ul>
         <div class="push"></div>
         <div class="next"><i>➜</i><div>Play about 4 days a week to stay Loyal. <span>Missed a few? You get 7 days to catch up.</span></div></div>
