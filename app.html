@@ -665,10 +665,15 @@
     body:not(.phoneview) .phone{flex:1;width:auto;max-width:none;height:100vh;max-height:none;border-radius:0;box-shadow:none;background:var(--bg)}
     body:not(.phoneview) .phone .tabs{width:100%;max-width:600px;margin:0 auto}
     body:not(.phoneview) .nav{display:none}
-  }</style>
+    .viewbtn{display:flex;align-items:center;gap:8px;position:fixed;top:20px;right:24px;z-index:50;background:var(--card);color:#5d6372;font-size:14px;font-weight:600;border-radius:99px;padding:9px 16px;box-shadow:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.08)}
+    .viewbtn:hover{color:var(--text)}
+  }
+  .viewbtn{display:none}
+  @media (min-width:901px){ .viewbtn{display:flex} }</style>
 </head>
-<body>
-<!-- Computer = menu on the left; phone (or key P) = bottom tabs. -->
+<body class="phoneview">
+<!-- Computer: opens in phone view; "Full screen" (or key P) = menu on the left. Phone = bottom tabs. -->
+<button class="viewbtn" id="viewbtn" onclick="togglePhone()">🖥️ Full screen</button>
 <aside class="side" id="side">
   <a class="logo" href="index.html" aria-label="closer home">cl<svg class="logo-o" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#e7e9ee" stroke-width="6"/><circle cx="24" cy="24" r="20" fill="none" stroke="#2a9d74" stroke-width="6" stroke-linecap="round" stroke-dasharray="88 126" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="8.5" fill="#f2603f"/></svg>ser</a>
   <nav class="snav">
@@ -2056,7 +2061,10 @@ function toggleDemo(on, fromGame){
   document.body.classList.toggle('showdemo', on===undefined ? !demoOn() : on);
   if (!fromGame) Game.demo(demoOn());
 }
-function togglePhone(){ document.body.classList.toggle('phoneview'); }
+function togglePhone(){
+  const ph = document.body.classList.toggle('phoneview');
+  document.getElementById('viewbtn').textContent = ph ? '🖥️ Full screen' : '📱 Phone view';
+}
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if (e.key==='d' || e.key==='D') toggleDemo();
