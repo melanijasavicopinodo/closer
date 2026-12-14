@@ -145,6 +145,13 @@ label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
 .first .todo .m{border:2px solid #cfd3da}
 .first .row small{display:block;color:var(--muted);font-size:13px}
 .first .done b{color:var(--green-dark)}
+.keep .row{padding:10px 0}
+.keep .row+.row{border-top:1px solid var(--line)}
+.keep .row>div{flex:1;min-width:0}
+.keep .ic{font-size:22px;width:28px;text-align:center;flex:none}
+.mini{flex:none;height:36px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;color:var(--text);cursor:pointer;white-space:nowrap}
+.mini:hover{border-color:#cfd3da}
+.mini.on{background:var(--green-soft);border-color:var(--green-soft);color:var(--green-dark);cursor:default}
 .c-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 20px 48px}
 .c-wrap .ad{width:100%}
 
@@ -295,11 +302,11 @@ label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
       <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#2a9d74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h1>Email confirmed</h1>
       <p class="sub">Thanks, <b id="cEmail">you@mail.com</b> is confirmed.</p>
-      <div class="first">
-        <div class="t">Your first $1</div>
-        <div class="row done"><span class="m">✓</span><div><b>Email confirmed</b></div></div>
-        <div class="row todo"><span class="m"></span><div>7 active days<small>An active day is a day you play your 3 free rounds. Any 7 days, they don't need to be in a row.</small></div></div>
-        <div class="row todo"><span class="m"></span><div>Enough points for $1<small>The closer you guess to the right answer, the faster you get there.</small></div></div>
+      <div class="first keep">
+        <div class="t">Keep closer close</div>
+        <div class="row"><span class="ic" aria-hidden="true">📱</span><div><b>Put closer on your phone</b><small>Open it in one tap, like any other app.</small></div><button class="mini" id="kAdd" type="button">Add</button></div>
+        <div class="row"><span class="ic" aria-hidden="true">🔔</span><div><b>Turn on reminders</b><small>A gentle nudge for your goal and your free rounds. Not every day.</small></div><button class="mini" id="kRem" type="button">Turn on</button></div>
+        <div class="row"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" width="24" height="24" style="display:block;margin:0 auto"><circle cx="24" cy="24" r="19" fill="none" stroke="#e7e9ee" stroke-width="6"/><circle cx="24" cy="24" r="19" fill="none" stroke="#2a9d74" stroke-width="6" stroke-linecap="round" stroke-dasharray="84 120" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="8" fill="#f2603f"/></svg></span><div><b>Make it a habit</b><small>Note what you spend, watch your goal fill up, and keep guessing to earn points.</small></div></div>
       </div>
       <button class="btn btn-main btn-full" id="goApp2" type="button">Go to the app</button>
     </div>
@@ -379,6 +386,10 @@ label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
   function openMail(){ $('mailOv').classList.add('on'); }
   function closeMail(){ $('mailOv').classList.remove('on'); }
   function renderConfirmed(){ $('cEmail').textContent = state.email; }
+  /* "Keep closer close" (demo: nothing is really installed or switched on) */
+  function keepOn(id, label, msg){ var b = $(id); b.onclick = function(){ if(b.classList.contains('on')) return; b.classList.add('on'); b.textContent = label; toast(msg); }; }
+  keepOn('kAdd', '✓ Added', "Added to your phone (demo)");
+  keepOn('kRem', '✓ On', 'Reminders are on (demo)');
 
   /* sign up / log in switch */
   var loginMode = false;
