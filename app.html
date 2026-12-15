@@ -907,7 +907,7 @@
       <button class="bigadd" id="catAdd">+ Add</button>
       <div class="listhead" id="catListHead">This month</div>
       <div class="card entries" id="entries"></div>
-      <button class="game" id="gameInvite"><span class="emo">🌍</span><span><b id="gameQ"></b><small>Guess →</small></span></button>
+      <button class="game" id="gameInvite"><span class="emo">🌍</span><span><b id="gameQ"></b><small>Play a round →</small></span></button>
       <p class="sketchnote">Sketch · numbers are examples</p>
     </section>
 
@@ -1715,7 +1715,7 @@ const Exp = (()=>{
       b.innerHTML = `<span>${dayLabel(x.d,vm)}${x.scan?'<em>📷 receipt</em>':''}</span><b>${eur(x.a)}</b>`;
       b.onclick = () => openEdit(x.id); $('entries').appendChild(b);
     }
-    $('gameQ').textContent = `How much do people in your country spend on ${c.game}?`;
+    $('gameQ').textContent = `Spent on ${c.game}? Earn a little back.`;
   }
   $('catAdd').onclick = () => openAdd(curCat);
   $('gameInvite').onclick = () => openTab('game');
